@@ -1,0 +1,77 @@
+# 곡 목록을 새로 받아 페이지를 만들고 GitHub Pages에 올린다.
+# 중간에 실패하면 올리지 않으므로 앞서 올린 페이지가 그대로 남는다.
+name: 페이지 갱신
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 1 * * *' # 매일 10:17(한국 시각). 예약은 늦어질 수 있다.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 한 번에 하나만 돈다. 올리는 도중에는 끊지 않는다.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: 만들기
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: 분류 형식 검사
+        run: npm run -s check 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 자동 테스트
+        run: |
+          npm test || { echo '실패: 자동 테스트' >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+      - name: 유튜브에서 곡 목록 받기
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_PLAYLIST_ID: ${{ secrets.YOUTUBE_PLAYLIST_ID }}
+        run: npm run -s fetch 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 페이지 만들기
+        run: npm run -s build 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          retention-days: 1
+
+  deploy:
+    name: 올리기
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+      - name: 올라간 페이지 확인
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for path in '' playlist.json; do
+            curl --fail --silent --show-error --location --output /dev/null \
+              --retry 10 --retry-delay 15 --retry-all-errors "${PAGE_URL%/}/$path" \
+              || { echo "실패: 올린 뒤 /$path 를 열 수 없다" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
+          done
+          echo "올림: $PAGE_URL" | tee -a "$GITHUB_STEP_SUMMARY"

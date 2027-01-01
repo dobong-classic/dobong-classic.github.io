@@ -1,0 +1,518 @@
+import { byLetter, compareComposers, describe, ERAS, FACETS, facetCounts, FORMS, fromHash, isEmpty, matches, nameComposers, NO_COMPOSER, search, searchText, toHash } from './catalog.js';
+import { VirtualList } from './list.js';
+import { Playback } from './playback.js';
+import { Queue } from './queue.js';
+import { load, save } from './store.js';
+import { createPlayer } from './youtube-player.js';
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+const number = (n) => n.toLocaleString('ko-KR');
+
+let data;
+let songs; // 여기서 들을 수 있는 곡. 곡 수는 모두 이것으로 센다.
+let outside; // 유튜브에서만 들을 수 있는 곡
+let byId;
+let filter = {};
+let visible = [];
+let list;
+
+const queue = new Queue();
+let queueFilter = {}; // 지금 듣는 묶음의 분류
+let player = null;
+let connecting = false;
+
+// 플레이어가 아직 없을 때 누른 것은 플레이어가 준비되면 이어서 한다.
+const playback = new Playback({
+  queue,
+  player: {
+    load: (id) => (player ? player.load(id) : connect(true)),
+    cue: (id) => (player ? player.cue(id) : connect(false)),
+    play: () => (player ? player.play() : connect(true)),
+    pause: () => player?.pause(),
+  },
+  onChange: showNow,
+  onNotice: showNotice,
+});
+
+const consented = () => load('consent') === true || consented.now === true;
+
+// ---------- 플레이어 ----------
+
+async function connect(autoplay) {
+  if (!consented()) {
+    $('video').scrollIntoView({ block: 'nearest' });
+    $('agree').focus();
+    showNotice({ type: 'consent' });
+    return;
+  }
+  if (connecting) return;
+  connecting = true;
+  const requested = queue.current;
+  $('terms').hidden = true;
+  const holder = el('div');
+  $('video').replaceChildren(holder);
+  const slow = setTimeout(() => showNotice({ type: 'slow' }), 12000);
+  try {
+    player = await createPlayer(holder, {
+      videoId: requested,
+      autoplay,
+      onState: (s) => {
+        clearTimeout(slow);
+        playback.onState(s);
+        keepScreenOn(s === 1);
+      },
+      onError: (code) => {
+        clearTimeout(slow);
+        playback.onError(code);
+      },
+      onAutoplayBlocked: () => {
+        clearTimeout(slow);
+        playback.onAutoplayBlocked();
+      },
+    });
+    if (!autoplay) clearTimeout(slow);
+    if (queue.current !== requested) {
+      if (playback.started) player.load(queue.current);
+      else player.cue(queue.current);
+    }
+  } catch {
+    clearTimeout(slow);
+    showNotice({ type: 'no-player' });
+  } finally {
+    connecting = false;
+  }
+}
+
+function agree() {
+  consented.now = true;
+  save('consent', true);
+  showNotice(null);
+  if (!queue.current) queue.startShuffle(playableIds({}));
+  playback.start();
+}
+
+let wakeLock = null;
+async function keepScreenOn(on) {
+  if (!on) {
+    wakeLock?.release();
+    wakeLock = null;
+  } else if (!wakeLock && navigator.wakeLock && document.visibilityState === 'visible') {
+    wakeLock = await navigator.wakeLock.request('screen').catch(() => null);
+    wakeLock?.addEventListener('release', () => { wakeLock = null; });
+  }
+}
+
+const inKakao = /KAKAOTALK/i.test(navigator.userAgent);
+
+const NOTICES = {
+  consent: () => ['위의 "동의하고 듣기"를 누르면 재생합니다.'],
+  'press-play': () => ['재생을 눌러 주세요.'],
+  slow: () => ['재생이 시작되지 않으면 플레이어의 재생 버튼을 눌러 주세요.', 'browser'],
+  skipped: ({ id, code }) => [`${code === 5 ? '재생 오류로' : code === 100 ? '없어진 영상이라' : code === 2 ? '영상 주소가 잘못되어' : '이 페이지에서 틀 수 없는 영상이라'} 건너뛰었습니다: ${byId.get(id)?.title ?? id}`],
+  'all-failed': () => ['여러 곡이 이어서 재생되지 않아 멈췄습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.', 'retry', 'browser'],
+  'no-player': () => ['유튜브 플레이어를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.', 'retry', 'browser'],
+  referrer: () => ['유튜브가 이 페이지의 주소를 확인하지 못해 멈췄습니다(오류 153). 다른 브라우저에서 열어 주세요.', 'retry', 'browser'],
+  copied: () => ['링크를 복사했습니다. 카카오톡에 붙여 넣으세요.'],
+  'copy-failed': () => ['링크를 복사하지 못했습니다. 주소창의 주소를 복사해 주세요.'],
+};
+
+let shownNotice = null;
+function showNotice(notice, { keepSkipped = false } = {}) {
+  if (!notice && keepSkipped && shownNotice?.type === 'skipped') return; // 건너뛴 이유는 다음 곡 동안 보인다.
+  shownNotice = notice;
+  if (!notice) {
+    $('notice').replaceChildren();
+    return;
+  }
+  const [text, ...actions] = NOTICES[notice.type](notice);
+  const nodes = [el('p', { textContent: text })];
+  if (actions.includes('retry')) nodes.push(el('button', { type: 'button', textContent: '다시 시도', onclick: () => playback.start() }));
+  if (actions.includes('browser') && inKakao) {
+    nodes.push(el('p', {}, el('a', { href: `kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}`, textContent: '크롬이나 사파리에서 열기' })));
+  }
+  $('notice').replaceChildren(...nodes);
+}
+
+function composerNames(song) {
+  if (song.composer === null) return song.review ? '작곡가 확인 전' : '';
+  return song.composer.map((id) => data.composers[id].name).join(', ') || '전통곡·작자 미상';
+}
+
+function showNow() {
+  const song = byId.get(queue.current);
+  for (const id of ['prev', 'play', 'next']) $(id).disabled = !song;
+  $('play').title = playback.playing ? '일시정지' : '재생';
+  $('play').setAttribute('aria-label', $('play').title);
+  $('play').classList.toggle('playing', playback.playing);
+  if (song) {
+    $('now-title').textContent = song.title;
+    const place = `${queue.shuffled ? '셔플' : '순서대로'} ${number(queue.pos + 1)}/${number(queue.order.length)}`;
+    $('now-meta').textContent = [...new Set([composerNames(song), ...describe(queueFilter, data.composers).split(' · '), place])].filter(Boolean).join(' · ');
+    if (consented()) save('queue', { ...queue.save(), filter: queueFilter });
+  }
+  list.eachRow(markCurrent);
+  showListening();
+}
+
+/** 와인색 단추는 지금 듣는 방식을 뜻한다. 다른 묶음을 듣고 있으면 둘 다 비워 둔다. */
+const bundle = (f) => (isEmpty(f) || f.all ? 'all' : toHash(f));
+function showListening() {
+  const here = Boolean(queue.current) && bundle(queueFilter) === bundle(filter);
+  for (const page of ['category', 'all']) {
+    $(`${page}-shuffle`).setAttribute('aria-pressed', here && queue.shuffled);
+    $(`${page}-order`).setAttribute('aria-pressed', here && !queue.shuffled);
+  }
+  showSwitch();
+}
+
+/** 듣는 묶음과 다른 분류를 보고 있으면 그 분류로 바꿔 들을지 묻는다. 답하지 않아도 듣던 묶음이 이어진다. */
+let stayed = ''; // '그대로 듣기'를 고른 분류. 다른 분류로 가면 다시 묻는다.
+function showSwitch() {
+  const on = playback.playing || !$('switch').hidden; // 곡이 넘어가는 사이에 깜빡이지 않게 한다.
+  const ask = on && !isEmpty(filter) && !filter.outside && !$('query').value.trim()
+    && bundle(filter) !== bundle(queueFilter) && bundle(filter) !== stayed && playableIds(filter).length > 0;
+  $('switch').hidden = !ask;
+  const text = ask ? `지금은 ‘${describe(queueFilter, data.composers)}’에서 이어 듣고 있습니다. ‘${describe(filter, data.composers)}’에서 들을까요?` : '';
+  if ($('switch-text').textContent !== text) $('switch-text').textContent = text;
+}
+
+// ---------- 고르기 ----------
+
+const playableIds = (f) => songs.filter((s) => matches(s, f)).map((s) => s.id);
+
+function listen(mode, chosen, startId) {
+  const ids = playableIds(chosen);
+  if (!ids.length) return;
+  queueFilter = { ...chosen };
+  if (mode === 'shuffle') queue.startShuffle(ids);
+  else queue.startInOrder(ids, startId);
+  playback.start();
+  $('video').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+const FACET_NAMES = { form: '편성', composer: '작곡가', era: '시대', year: '추가된 해' };
+const TOP_COMPOSERS = 20;
+const TOP_SUBFOLDERS = 10;
+
+const valueName = (facet, v) => ({
+  composer: () => (v === NO_COMPOSER ? '전통곡·작자 미상' : data.composers[v].name),
+  form: () => FORMS[v],
+  era: () => ERAS[v],
+  year: () => `${v}년`,
+}[facet]());
+
+/** 곡이 많은 값만 골라 보기 좋은 순서로 놓는다. 작곡가는 알파벳순, 편성은 정해진 순서. */
+function mainValues(facet, counts, limit) {
+  const order = facet === 'form'
+    ? (a, b) => Object.keys(FORMS).indexOf(a) - Object.keys(FORMS).indexOf(b)
+    : (a, b) => compareComposers(data.composers[a], data.composers[b]);
+  return [...counts.keys()].filter((v) => v !== NO_COMPOSER).sort((a, b) => counts.get(b) - counts.get(a)).slice(0, limit).sort(order);
+}
+
+function folder(chosen, name, count) {
+  return el('li', {}, el('a', { href: toHash(chosen) }, el('span', { textContent: name }), el('span', { className: 'count', textContent: number(count) })));
+}
+
+/** 처음부터 펼쳐져 있는 분류 목록. 한 번만 그린다. */
+function drawDirectory() {
+  const group = (facet, values, counts) => el('ul', { className: 'folders' },
+    ...values.map((v) => folder({ [facet]: v }, valueName(facet, v), counts.get(v))));
+  const sections = ['form', 'era', 'composer', 'year'].map((facet) => {
+    const counts = facetCounts(songs, {}, facet);
+    if (!counts.size) return null;
+    const section = el('section', { className: `by-${facet}` }, el('h2', { textContent: FACET_NAMES[facet] }));
+    if (facet !== 'composer') {
+      const order = { form: Object.keys(FORMS), era: Object.keys(ERAS), year: [...counts.keys()].sort().reverse() }[facet];
+      section.append(group(facet, order.filter((v) => counts.has(v)), counts));
+      return section;
+    }
+    const top = group(facet, mainValues(facet, counts, TOP_COMPOSERS), counts);
+    const everyone = el('div', { id: 'all-composers', hidden: true });
+    const everyId = [...counts.keys()].filter((v) => v !== NO_COMPOSER);
+    for (const [initial, ids] of byLetter(everyId, data.composers)) {
+      everyone.append(el('h3', { textContent: initial }), group(facet, ids, counts));
+    }
+    if (counts.has(NO_COMPOSER)) everyone.append(el('h3', { textContent: '그 밖' }), group(facet, [NO_COMPOSER], counts));
+    const more = el('button', { type: 'button', className: 'more' });
+    const show = (open) => {
+      everyone.hidden = !open;
+      top.hidden = open;
+      more.replaceChildren(el('span', { textContent: open ? '간단히 보기' : '작곡가 모두 보기' }),
+        open ? '' : el('span', { className: 'count', textContent: `${number(everyId.length)}명` }));
+      more.setAttribute('aria-expanded', open);
+    };
+    more.setAttribute('aria-controls', everyone.id);
+    more.onclick = () => {
+      show(everyone.hidden);
+      section.scrollIntoView({ block: 'nearest' });
+    };
+    show(false);
+    section.append(more, top, everyone);
+    return section;
+  });
+  const all = el('section', { className: 'by-all' }, el('ul', { className: 'folders' }, folder({ all: true }, '모든 곡', songs.length),
+    outside.length ? folder({ outside: true }, '유튜브에서만 들을 수 있는 곡', outside.length) : ''));
+  $('directory').replaceChildren(all, ...sections.filter(Boolean));
+}
+
+/** 분류 페이지 안의 하위 분류. 작곡가 안에서는 편성으로, 그 밖에는 작곡가로 나눈다. */
+function drawSubfolders(open = false) {
+  const chosen = FACETS.filter((f) => filter[f]);
+  const facet = filter.composer ? 'form' : 'composer';
+  const counts = chosen.length === 1 ? facetCounts(songs, filter, facet) : new Map();
+  const everyValue = mainValues(facet, counts, Infinity);
+  const values = open ? everyValue : mainValues(facet, counts, TOP_SUBFOLDERS);
+  $('subfolders').hidden = everyValue.length < 2;
+  $('subfolders').replaceChildren(...values.map((v) => folder({ ...filter, [facet]: v }, valueName(facet, v), counts.get(v))));
+  const more = $('more-subfolders');
+  more.hidden = everyValue.length <= TOP_SUBFOLDERS;
+  more.textContent = open ? '간단히 보기' : `작곡가 더 보기 (${number(everyValue.length)})`;
+  more.setAttribute('aria-expanded', open);
+  more.onclick = () => {
+    drawSubfolders(!open);
+    list.draw(); // 목록이 아래로 밀리거나 올라왔으니 보이는 줄을 다시 맞춘다.
+  };
+}
+
+function showFilter() {
+  const home = isEmpty(filter);
+  document.body.classList.toggle('in-category', !home);
+  $('list').classList.toggle('one-composer', Boolean(filter.composer));
+  $('category').hidden = home;
+  $('all').hidden = !home;
+  for (const a of $('directory').querySelectorAll('a')) {
+    if (!home && a.getAttribute('href') === toHash(filter)) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  if (!home) {
+    const chosen = FACETS.filter((f) => filter[f]);
+    const parents = chosen.length > 1 ? chosen.map((f) => el('a', { href: toHash({ [f]: filter[f] }), textContent: valueName(f, filter[f]) })) : [];
+    $('crumbs').replaceChildren(el('a', { href: '#', className: 'to-all', textContent: '← 전체 분류' }), ...parents);
+    const composer = data.composers[filter.composer];
+    const korean = composer && composer.ko !== composer.name ? composer.ko : '';
+    $('category-original').hidden = !korean;
+    $('category-original').textContent = korean;
+    for (const id of ['category-shuffle', 'category-order']) $(id).hidden = Boolean(filter.outside);
+    $('category-shuffle').disabled = $('category-order').disabled = !playableIds(filter).length;
+    $('subfolders').classList.toggle('by-composer', !filter.composer);
+    drawSubfolders();
+  }
+  showListening();
+  showList();
+}
+
+// 분류는 보통 링크라서 뒤로 가기와 공유가 그대로 된다.
+let homeScroll = 0; // 뒤로 가기로 대문에 돌아오면 보던 자리로 간다. 이름을 누르면 맨 위로 간다.
+function onNavigate() {
+  const before = filter;
+  filter = fromHash(location.hash, songs);
+  if (isEmpty(before) && !isEmpty(filter)) homeScroll = scrollY;
+  $('query').value = '';
+  openFind(false);
+  if (bundle(filter) !== stayed) stayed = '';
+  showFilter();
+  if (isEmpty(filter)) {
+    scrollTo(0, isEmpty(before) ? 0 : homeScroll);
+  } else {
+    scrollTo(0, 0);
+    $('category-name').focus({ preventScroll: true });
+  }
+}
+
+/** 찾기 칸은 전체 셔플 옆의 돋보기를 눌렀을 때만 열린다. */
+function openFind(open) {
+  document.body.classList.toggle('finding', open);
+  $('find-open').hidden = open;
+  $('find-open').setAttribute('aria-expanded', open);
+  $('find-box').hidden = !open;
+}
+
+function closeFind() {
+  const searched = Boolean($('query').value.trim());
+  $('query').value = '';
+  openFind(false);
+  if (searched) showList();
+}
+
+/** 찾기는 늘 전체에서 한다. 어디서 찾기 시작하든 '모든 곡' 페이지로 옮겨 찾는다. */
+function onSearch() {
+  if (!filter.all && $('query').value.trim()) {
+    if (isEmpty(filter)) homeScroll = scrollY;
+    filter = { all: true };
+    history.pushState(null, '', toHash(filter));
+    showFilter();
+    scrollTo(0, 0);
+  } else showList();
+}
+
+function showList() {
+  const query = $('query').value;
+  document.body.classList.toggle('searching', Boolean(query.trim()));
+  visible = search((filter.outside ? outside : songs).filter((s) => matches(s, filter)), query, (s) => s.text);
+  const title = $(isEmpty(filter) ? 'all-title' : 'category-name');
+  title.textContent = query.trim() ? '찾은 곡' : describe(filter, data.composers);
+  for (const id of ['all-actions', 'category-actions']) $(id).hidden = Boolean(query.trim());
+  $('result').textContent = !visible.length ? '맞는 곡이 없습니다. 다른 말로 찾아보세요.'
+    : filter.outside ? `${number(visible.length)}곡. 영상 올린 곳에서 다른 사이트 재생을 막아 둔 곡입니다.`
+      : `${number(visible.length)}곡. 누르면 그 곡부터 이어 듣습니다.`;
+  list.set(visible);
+  showSwitch();
+}
+
+function markCurrent(row, song) {
+  const current = song.id === queue.current;
+  row.classList.toggle('current', current);
+  if (current) row.setAttribute('aria-current', 'true');
+  else row.removeAttribute('aria-current');
+}
+
+const length = (sec) => {
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  return h ? `${h}시간 ${m}분` : m ? `${m}분` : `${sec}초`;
+};
+
+function renderRow(song) {
+  const text = [
+    el('span', { className: `row-composer${song.composer?.length ? '' : ' pending'}`, textContent: composerNames(song) }),
+    el('span', { className: 'row-work' },
+      el('span', { className: 'row-title', textContent: song.title }),
+      el('span', { className: 'row-meta', textContent: [FORMS[song.form], song.channel].filter(Boolean).join(', ') })),
+    el('span', { className: 'row-length', textContent: length(song.sec) }),
+  ];
+  const row = el('div', { className: 'row' });
+  row.setAttribute('role', 'listitem');
+  if (song.embeddable) {
+    row.append(el('button', { type: 'button', onclick: () => listen('order', filter, song.id) }, ...text));
+  } else {
+    row.append(el('div', {}, ...text), el('a', {
+      href: `https://www.youtube.com/watch?v=${song.id}`, target: '_blank', rel: 'noopener', textContent: '유튜브에서 듣기',
+    }));
+  }
+  markCurrent(row, song);
+  return row;
+}
+
+async function share() {
+  const url = location.href;
+  if (navigator.share) {
+    await navigator.share({ title: `${document.title} - ${describe(filter, data.composers)}`, url }).catch(() => {});
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    showNotice({ type: 'copied' });
+  } catch {
+    showNotice({ type: 'copy-failed' });
+  }
+}
+
+// ---------- 시작 ----------
+
+function showStats() {
+  const review = songs.filter((s) => s.review).length;
+  const day = new Date(data.builtAt).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long', timeZone: 'Asia/Seoul' });
+  $('stats').replaceChildren(el('time', { dateTime: data.builtAt, textContent: data.sample ? '표본 시험판' : `업데이트 ${day}` }));
+  $('show-review').hidden = !review;
+  $('show-review').textContent = `분류 대기 ${number(review)}곡 보기`;
+}
+
+function restore() {
+  if (!consented()) return;
+  const saved = load('queue');
+  if (!saved) return;
+  const f = fromHash(toHash(saved.filter ?? {}), songs);
+  if (queue.restore(saved, playableIds(f))) {
+    queueFilter = f;
+    playback.prepare();
+  }
+}
+
+async function main() {
+  list = new VirtualList($('list'), renderRow);
+  try {
+    const res = await fetch('playlist.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error(res.status);
+    data = await res.json();
+    data.composers = nameComposers(data.composers);
+  } catch {
+    $('total-playable').textContent = '곡 목록을 불러오지 못했습니다';
+    $('result').textContent = '인터넷 연결을 확인하고 페이지를 새로 고쳐 주세요.';
+    $('agree').disabled = true;
+    return;
+  }
+  const all = data.songs.map((s) => ({ ...s, text: searchText(s, data.composers) }));
+  songs = all.filter((s) => s.embeddable);
+  outside = all.filter((s) => !s.embeddable);
+  byId = new Map(all.map((s) => [s.id, s]));
+
+  $('total-playable').textContent = `${number(songs.length)}곡`;
+  $('shuffle-all').disabled = false;
+  showStats();
+  history.scrollRestoration = 'manual';
+  drawDirectory();
+  filter = fromHash(location.hash, songs);
+  showFilter();
+
+  $('agree').onclick = agree;
+  $('play').onclick = () => playback.toggle();
+  $('next').onclick = () => playback.next();
+  $('prev').onclick = () => playback.prev();
+  $('shuffle-all').onclick = () => {
+    listen('shuffle', {});
+    if (!isEmpty(filter)) location.hash = toHash({ all: true }); // 듣는 묶음과 보는 화면을 맞춘다.
+  };
+  $('all-shuffle').onclick = () => listen('shuffle', {});
+  $('all-order').onclick = () => listen('order', {});
+  // 핸드폰에서는 위에 붙어 있는 영상에서 떼어 내, 목록과 함께 올라가게 한다.
+  const phone = matchMedia('(max-width: 799px)');
+  const placeSwitch = () => (phone.matches ? document.querySelector('.browse') : $('notice')).before($('switch'));
+  phone.addEventListener('change', placeSwitch);
+  placeSwitch();
+  $('switch-shuffle').onclick = () => listen('shuffle', filter);
+  $('switch-order').onclick = () => listen('order', filter);
+  $('switch-stay').onclick = () => {
+    stayed = bundle(filter);
+    showSwitch();
+  };
+  $('all-share').onclick = share;
+  $('category-shuffle').onclick = () => listen('shuffle', filter);
+  $('category-order').onclick = () => listen('order', filter);
+  $('share').onclick = share;
+  $('show-review').onclick = () => { location.hash = toHash({ review: true }); };
+  let timer;
+  $('find-open').onclick = () => {
+    openFind(true);
+    $('query').focus();
+  };
+  $('find-close').onclick = () => {
+    clearTimeout(timer);
+    closeFind();
+    $('find-open').focus();
+  };
+  $('query').onkeydown = (e) => {
+    if (e.key === 'Escape') $('find-close').click();
+  };
+  // 아무것도 적지 않고 다른 곳을 누르면 도로 접는다.
+  $('find-box').addEventListener('focusout', (e) => {
+    if (!$('query').value && !$('find-box').contains(e.relatedTarget) && document.hasFocus()) openFind(false);
+  });
+  $('query').oninput = () => {
+    clearTimeout(timer);
+    timer = setTimeout(onSearch, 150);
+  };
+  document.querySelector('.opening h1 a').onclick = () => { homeScroll = 0; };
+  addEventListener('hashchange', onNavigate);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && playback.playing) keepScreenOn(true);
+  });
+
+  restore(); // 플레이어가 들어서면 동의 버튼이 없어지므로 맨 나중에 한다.
+}
+
+main();

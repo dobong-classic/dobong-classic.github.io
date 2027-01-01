@@ -1,0 +1,20 @@
+{
+  "name": "classic-shuffle-page",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.9" },
+  "scripts": {
+    "sample": "node scripts/build.js --sample && node scripts/serve.js",
+    "full": "npm run fetch && npm run build && npm run serve",
+    "fetch": "node --env-file-if-exists=.env.local scripts/fetch.js",
+    "build": "node scripts/build.js",
+    "serve": "node scripts/serve.js",
+    "check": "node scripts/check.js",
+    "suggest": "node --env-file-if-exists=.env.local scripts/suggest.js",
+    "draft": "node scripts/draft.js",
+    "review": "node scripts/review.js",
+    "privacy": "node scripts/privacy-check.js",
+    "test": "node --test"
+  }
+}

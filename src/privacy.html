@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  {{ROBOTS}}
+  <title>개인정보 안내 - {{TITLE}}</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/eb-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module">
+    import { clearAll } from './store.js';
+    document.getElementById('forget').addEventListener('click', () => {
+      document.getElementById('forgot').textContent = clearAll()
+        ? '지웠습니다. 다시 들으려면 처음처럼 동의가 필요합니다.'
+        : '지우지 못했습니다. 브라우저 설정에서 이 사이트의 저장 데이터를 지워 주세요.';
+    });
+  </script>
+</head>
+<body class="document">
+  <main>
+    <p class="links"><a href="./">돌아가기</a></p>
+    <h1>개인정보 안내</h1>
+
+    <h2>이 페이지가 모으는 정보</h2>
+    <p>없습니다. 로그인, 방문 통계, 광고가 없고, 이 페이지를 위한 서버나 데이터베이스도 없습니다.</p>
+
+    <h2>이 브라우저에 저장하는 값</h2>
+    <p>동의한 뒤에 아래 값을 이 브라우저에만 저장합니다. 다른 곳으로 보내지 않습니다.</p>
+    <ul>
+      <li>동의했다는 표시</li>
+      <li>듣고 있는 곡의 순서(셔플 순서)와 현재 위치</li>
+      <li>듣고 있는 묶음의 분류</li>
+    </ul>
+    <p><button type="button" id="forget">저장한 값 지우기</button></p>
+    <p id="forgot" role="status"></p>
+
+    <h2>유튜브</h2>
+    <p>이 페이지는 YouTube API 서비스를 씁니다. 영상은 유튜브 플레이어가 틀고, 곡 목록의 제목, 채널 이름, 길이는 YouTube Data API로 받습니다.</p>
+    <p>동의하면 유튜브 플레이어를 불러옵니다. 이때 Google이 IP 주소, 기기와 브라우저 정보, 시청 기록을 받거나 쿠키와 비슷한 기술을 쓸 수 있고, 영상에 광고가 나올 수 있습니다. 동의하기 전에는 유튜브에 접속하지 않습니다.</p>
+    <p>영상을 재생하면 <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">유튜브 서비스 약관</a>에 동의하는 것이 됩니다. Google이 정보를 다루는 방법은 <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a>에 있습니다.</p>
+
+    <h2>페이지가 놓인 곳</h2>
+    <p>이 페이지는 GitHub Pages에 올려집니다. GitHub은 보안을 위해 방문자의 IP 주소를 기록할 수 있습니다. 자세한 내용은 <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub 개인정보처리방침</a>에 있습니다.</p>
+  </main>
+</body>
+</html>

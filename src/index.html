@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  {{ROBOTS}}
+  <title>{{TITLE}}</title>
+  <meta name="description" content="함께 들은 클래식을 전체에서 골고루 섞어 듣는 페이지">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="함께 들은 클래식을 전체에서 골고루 섞어 듣는 페이지">
+  {{CARD}}
+  <meta name="theme-color" content="#efeeeb">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/eb-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="opening">
+    <div class="opening-text">
+      <h1><a href="#">{{TITLE}}</a></h1>
+      <div class="opening-actions">
+        <button type="button" class="find" id="find-open" aria-label="제목이나 작곡가로 찾기" title="제목이나 작곡가로 찾기" aria-expanded="false" aria-controls="find-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        </button>
+        <div class="search" id="find-box" hidden>
+          <input type="search" id="query" aria-label="제목이나 작곡가로 찾기" placeholder="제목이나 작곡가" autocomplete="off" enterkeyhint="search">
+          <button type="button" class="find" id="find-close" aria-label="찾기 닫기" title="찾기 닫기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <button type="button" class="shuffle-all" id="shuffle-all" disabled>
+          <span class="shuffle-name">전체 셔플</span>
+          <span class="shuffle-count" id="total-playable">곡 목록을 불러오는 중</span>
+        </button>
+      </div>
+      <p class="updated" id="stats"></p>
+    </div>
+    <figure class="painting">
+      <!-- 퍼블릭 도메인. 원본: 위키미디어 공용 File:Vilhelm Hammershøi, Stue med kvinde ved klaver, Strandgade 30, 1901.jpg -->
+      <img src="painting-1595.jpg" srcset="painting-1000.jpg 1000w, painting-1595.jpg 1595w" sizes="(min-width: 800px) 60vw, 100vw" width="1595" height="2000" alt="회색 벽 앞에서 등을 돌리고 피아노를 치는 여인">
+      <figcaption>빌헬름 하메르스회이, 피아노 앞의 여인이 있는 실내, 1901</figcaption>
+    </figure>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="플레이어">
+      <div class="video" id="video">
+        <div class="consent" id="consent">
+          <p>유튜브 플레이어로 음악을 틀고, 셔플 순서와 듣던 위치를 이 브라우저에 저장합니다.</p>
+          <button type="button" class="primary" id="agree">동의하고 듣기</button>
+        </div>
+      </div>
+      <p class="terms" id="terms">
+        동의하면 <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">유튜브 서비스 약관</a>도 적용됩니다.
+        <a href="privacy.html">개인정보 안내</a><br>
+        핸드폰 화면을 끄면 음악이 멈출 수 있습니다.
+      </p>
+      <div class="now">
+        <p class="now-title" id="now-title">아직 고른 곡이 없습니다</p>
+        <p class="now-meta" id="now-meta"></p>
+        <div class="controls">
+          <button type="button" id="prev" aria-label="이전 곡" title="이전 곡" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path class="solid" d="M19 5.5v13L8.5 12z"/></svg>
+          </button>
+          <button type="button" id="play" aria-label="재생" title="재생" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="solid to-play" d="M8 5v14l11-7z"/><path class="to-pause" d="M9 6v12M15 6v12"/></svg>
+          </button>
+          <button type="button" id="next" aria-label="다음 곡" title="다음 곡" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14"/><path class="solid" d="M5 5.5v13L15.5 12z"/></svg>
+          </button>
+        </div>
+        <div class="switch" id="switch" hidden>
+          <p id="switch-text" role="status"></p>
+          <div class="switch-actions">
+            <button type="button" id="switch-shuffle">셔플로 듣기</button>
+            <button type="button" id="switch-order">순서대로 듣기</button>
+            <button type="button" id="switch-stay">그대로 듣기</button>
+          </div>
+        </div>
+        <div class="notice" id="notice" role="status"></div>
+      </div>
+    </section>
+
+    <div class="browse">
+      <nav class="directory" id="directory" aria-label="분류"></nav>
+
+      <section class="content" aria-label="곡 목록">
+        <div class="category" id="category" hidden>
+          <p class="crumbs" id="crumbs"></p>
+          <h2 id="category-name" tabindex="-1"></h2>
+          <p class="original" id="category-original" hidden></p>
+          <div class="category-actions" id="category-actions">
+            <button type="button" id="category-shuffle">셔플로 듣기</button>
+            <button type="button" id="category-order">순서대로 듣기</button>
+            <button type="button" id="share">링크 보내기</button>
+          </div>
+          <ul class="folders" id="subfolders" aria-label="더 자세한 분류"></ul>
+          <button type="button" class="more" id="more-subfolders" aria-controls="subfolders"></button>
+        </div>
+        <div class="all" id="all">
+          <h2 class="all-title" id="all-title">모든 곡</h2>
+          <div class="category-actions" id="all-actions">
+            <button type="button" id="all-shuffle">셔플로 듣기</button>
+            <button type="button" id="all-order">순서대로 듣기</button>
+            <button type="button" id="all-share">링크 보내기</button>
+          </div>
+        </div>
+        <p class="result" id="result" role="status"></p>
+        <div class="list" id="list" role="list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p class="links"><button type="button" class="link" id="show-review" hidden></button></p>
+    <p>영상과 제목은 유튜브에서 가져옵니다. 분류는 이 페이지에서 따로 붙인 것으로, 유튜브가 만든 정보가 아닙니다.</p>
+    <p class="links">
+      <a href="privacy.html">개인정보 안내</a>
+      <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">유튜브 서비스 약관</a>
+      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a>
+    </p>
+  </footer>
+  <noscript><p class="noscript">이 페이지는 자바스크립트를 켜야 쓸 수 있습니다.</p></noscript>
+</body>
+</html>
