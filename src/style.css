@@ -161,6 +161,7 @@ body:not(.in-category) .shuffle-all { order: -1; } /* 대문에서는 단추가 
 footer { padding: 48px 20px calc(48px + env(safe-area-inset-bottom)); display: grid; gap: 10px; color: var(--shade); font-size: .9rem; }
 .links { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .links a { min-height: 48px; display: inline-flex; align-items: center; }
+#deployed { font-size: .72rem; }
 .repo { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
 .link { border: 0; padding: 0; color: inherit; font: inherit; }
 .link:not(:disabled):hover { background: none; color: var(--wine); }
