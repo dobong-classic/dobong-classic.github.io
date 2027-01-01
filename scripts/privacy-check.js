@@ -2,6 +2,7 @@
 // 재생목록 ID는 분류 메뉴 끝의 링크에 쓰는 dist/playlist.json의 playlistId에만 둔다.
 // 찾을 이름은 이 파일에 적지 않고, git에서 제외한 .private-words.txt에 한 줄에 하나씩 적는다.
 // 앞에 ~를 붙인 말은 음악에서도 흔히 쓰는 말이라, dist/playlist.json에 담긴 유튜브 곡 제목과 채널 이름에서는 찾지 않는다.
+// 공개하기로 한 설명 문서(docs/)에서도 ~를 붙인 말은 찾지 않는다. 나머지 말은 docs/에서도 모두 찾는다.
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { fail, root } from './lib/data.js';
 
@@ -35,6 +36,7 @@ for (const file of files) {
   const own = file === 'dist/playlist.json' ? withoutTitles(text.slice(file.length + 1)).toLowerCase() : lower;
   words.forEach((w, i) => {
     const common = w.startsWith('~');
+    if (common && file.startsWith('docs/')) return;
     const word = (common ? w.slice(1) : w).toLowerCase();
     if ((common ? own : lower).includes(word)) found.push(`${file}: 목록의 ${i + 1}번째 말`);
   });
