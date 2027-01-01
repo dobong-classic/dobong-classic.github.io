@@ -151,15 +151,29 @@ function showNow() {
   $('play').classList.toggle('playing', playback.playing);
   if (song) {
     $('now-title').textContent = song.title;
-    const place = `${queue.shuffled ? '셔플' : '순서대로'} ${number(queue.pos + 1)}/${number(queue.order.length)}`;
-    const where = playback.started ? [composerNames(song), ...describe(queueFilter, data.composers).split(' · '), place] : ['최근 추천곡', composerNames(song)];
-    $('now-meta').textContent = [...new Set(where)].filter(Boolean).join(' · ');
     if (consented() && playback.started) save('queue', { ...queue.save(), filter: queueFilter });
   }
   if (playback.started) earlier = null;
   $('resume').hidden = !earlier;
   list.eachRow(markCurrent);
   showListening();
+}
+
+/** 듣던 묶음으로 돌아가는 링크. 여기저기 둘러보아도 한 번에 돌아간다. 이미 그 화면이면 글자만 보인다. */
+function backToListening() {
+  const name = describe(queueFilter, data.composers);
+  if (bundle(filter) === bundle(queueFilter)) return name;
+  return el('a', { href: toHash(isEmpty(queueFilter) ? { all: true } : queueFilter), textContent: name, title: '듣던 분류로 돌아가기' });
+}
+
+function showMeta() {
+  const song = byId.get(queue.current);
+  if (!song) return;
+  const composer = composerNames(song);
+  const place = `${queue.shuffled ? '셔플' : '순서대로'} ${number(queue.pos + 1)}/${number(queue.order.length)}`;
+  const parts = !playback.started ? ['최근 추천곡', composer]
+    : [describe(queueFilter, data.composers).split(' · ').includes(composer) ? '' : composer, backToListening(), place];
+  $('now-meta').replaceChildren(...parts.filter(Boolean).flatMap((part, i) => (i ? [' · ', part] : [part])));
 }
 
 /** 와인색 단추는 지금 듣는 방식을 뜻한다. 다른 묶음을 듣고 있으면 둘 다 비워 둔다. */
@@ -170,6 +184,7 @@ function showListening() {
     $(`${page}-shuffle`).setAttribute('aria-pressed', here && queue.shuffled);
     $(`${page}-order`).setAttribute('aria-pressed', here && !queue.shuffled);
   }
+  showMeta();
   showSwitch();
 }
 
@@ -180,8 +195,9 @@ function showSwitch() {
   const ask = on && !isEmpty(filter) && !filter.outside && !$('query').value.trim()
     && bundle(filter) !== bundle(queueFilter) && bundle(filter) !== stayed && playableIds(filter).length > 0;
   $('switch').hidden = !ask;
-  const text = ask ? `지금은 ‘${describe(queueFilter, data.composers)}’에서 이어 듣고 있습니다. ‘${describe(filter, data.composers)}’에서 들을까요?` : '';
-  if ($('switch-text').textContent !== text) $('switch-text').textContent = text;
+  const parts = ask ? ['지금은 ‘', backToListening(), `’에서 이어 듣고 있습니다. ‘${describe(filter, data.composers)}’에서 들을까요?`] : [];
+  const text = parts.map((part) => part.textContent ?? part).join('');
+  if ($('switch-text').textContent !== text) $('switch-text').replaceChildren(...parts);
 }
 
 // ---------- 고르기 ----------
