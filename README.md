@@ -48,7 +48,7 @@ Node 22.9 이상이 필요하다. `npm install`은 하지 않아도 된다.
 
 ## 공개와 매일 갱신
 
-`main`에 push하면 [워크플로](.github/workflows/publish.yml)가 곡 목록을 새로 받아 페이지를 빌드하고 GitHub Pages에 배포한다. 매일 9시 10분, 20분, 30분(한국 시각)에는 새 곡을 분류해 분류표에 적고, 바뀐 것이 있을 때만 배포한다. 순서는 [퍼블리싱](docs/publishing.md)의 그림에, AI Agent가 직접 올리지 않는 까닭은 [왜 이렇게 나눴나](docs/publishing.md#왜-이렇게-나눴나)에 있다. Actions 화면에서 직접 돌릴 수도 있다. 중간에 실패하면 앞서 올린 페이지가 그대로 남고, 이유는 실행 결과의 요약에 나온다.
+`main`에 push하면 [워크플로](.github/workflows/publish.yml)가 곡 목록을 새로 받아 페이지를 빌드하고 GitHub Pages에 배포한다. 매일 9시 10분, 20분, 30분(한국 시각)에는 새 곡을 분류해 분류표에 적고, 바뀐 것이 있을 때만 배포한다. 순서는 [퍼블리싱](docs/publishing.md)의 그림에, AI Agent가 직접 올리지 않는 까닭은 ["왜 듀엣과 GitHub Actions가 일을 나눠 맡나"](docs/publishing.md#왜-듀엣과-github-actions가-일을-나눠-맡나)에 있다. Actions 화면에서 직접 돌릴 수도 있다. 중간에 실패하면 앞서 올린 페이지가 그대로 남고, 이유는 실행 결과의 요약에 나온다.
 
 저장소를 새로 만들어 옮길 때는 다음을 먼저 정한다.
 
