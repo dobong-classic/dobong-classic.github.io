@@ -69,10 +69,10 @@ button:disabled { color: var(--shade); cursor: default; }
 .controls button { width: 48px; min-height: 48px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; }
 .controls svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .controls .solid { fill: currentColor; }
-.controls #play { width: 54px; height: 54px; background: var(--wine); color: var(--cloth); }
+.controls #play { width: 54px; height: 54px; background: var(--dress); color: var(--cloth); }
 .controls #play .to-pause { stroke-width: 2.4; }
 .controls #play:not(.playing) .to-pause, .controls #play.playing .to-play { display: none; }
-.controls #play:not(:disabled):hover { background: var(--dress); color: var(--cloth); }
+.controls #play:not(:disabled):hover { background: var(--wine); color: var(--cloth); }
 .controls button:disabled { opacity: .4; }
 .resume { display: block; width: 100%; min-height: 44px; margin: 2px 0 6px; padding: 8px 0; border: 0; color: var(--shade); font: 400 .9rem/1.5 var(--serif); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .resume[hidden] { display: none; }
