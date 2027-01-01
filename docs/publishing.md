@@ -9,7 +9,7 @@ sequenceDiagram
   participant D as «AI Agent»<br/>클로드 듀엣
   participant Y as «YouTube»<br/>도봉 클래식 동아리 재생목록
   participant G as «GitHub repo»<br/>곡 분류표
-  participant A as «GitHub Actions»<br/>자동 제작
+  participant A as «GitHub Actions»<br/>CI/CD
   participant H as «GitHub Pages»<br/>도봉 클래식 동아리 홈페이지
 
   Note over D: 매일 아침 9시 5분에 시작
@@ -41,6 +41,10 @@ sequenceDiagram
   end
   Note over A,H: 매일 10시 17분에는 새 곡이 없어도<br/>목록을 다시 읽어 한 번 더 올림 (안전장치)
 ```
+
+[sequencediagram.org에서 크게 보기](https://sequencediagram.org/index.html#initialData=C4S2BsFMAJBPOwfceoEVHAWc9QEwPUIc1gXceoCTXAM5Z0AHJwBdHpAaMcB92wABrAGOsBk6kgKAEMBXYAewDsOAtgCNIAJxYAHNqNABjEFN7BoAIgDVgFzmNgEjHAhYvRAF02AWmcCUPQG6AOr0AjzYEhe6IBcFwBntgXaHogTeakgGs6V0NgGdoAGlJaTkFNiVVNQBBAEloGIBzSCVLXgdAHQ7AHZboQAGWwGPR3wDoABFQmRB5RWV1AE1uDgAVDhF0u0dXD29oQBrxwF2BwEquwF0O4sC6ivCa6IBxMAAJVuhRSAludKxoQBDewA1OwB0VsegZyaqIqPU54EWhRNlQPn90gGE4gHon0sOYk+rI2rVLtdoAAFNgpR5WDrONyeLwEYgkQ7zFgsXjcYAwbgANzEZQAXHBEKhoABOQA7Q9AAKxbChkwCJ4+w7iAsWwMWUWKUALQAPiCBPQmWggBTZwA5M4AcFuggEAxwCDA3hABHjgBSmkjQQCqa4APccZoBZbJCQU5PNKBNFUulLAAJpA2EztTAQmxwMpMKLcNA5YARceggBlWjk8uoEgYjChC2g+7mG6B0rC0QACY9BAB3LgEZB7Y7AA00EAqGtuQABNYAagdDMwJuz2FEwWA9gEAJwAtoyCOP4ABaa5msmDHC1WrXN9kzHkxAmAGbHADYLgBhVwWADqWvIAHGugAAoJLW69AcIASntHAEpGzbEubLdbO8cYr6CYAQCaM2GgI2ggBSxwC1MxvOxM6vrub3oIAcCcGacAHHU4NMDaC0QBSpugQAb0cAAN7t3bJs2QmA9n0LfZY0AS1XAA05wADmugXNAB1V6BABKW6AEWgQAZPuydgHQwnNoEAVsXAB+alhYPmfl8NIaBAAYewAb5ZnQBfUegABGLZ10gzdkXoglAAzx6BABfRrwlVVDU213NlkTRNlsVxBjoEAH2XABQ+rxAEeh6BABExwAZjpYSBwH8GBAA5u19oEAHB7ABqa1F0UxHFRGgdTK1fZhAA1xpiSEAH07oEAD9rAABmwVAAJx1hUjNCCFJgb4zIsjBhRFF1ADHRj1vWUlzcXDQADVegRA0rwQAJzpQUzeBi7LoFUtyYhTdSEF4gAGCkeIAdhpBVkvSytrCsEYPUAE6aKUAX3Hq2wwAInugQAVZqoQAezpnQAJUaPQBS8eQ1cgA)
+
+그림을 고치면 이 링크도 새로 만들어 함께 바꾼다. 링크 안에 그림의 내용이 들어 있다.
 
 GitHub의 예약 실행은 정한 시각보다 늦어질 수 있다. 공개 저장소에서 60일 동안 활동이 없으면 GitHub가 예약 실행을 끈다.
 
