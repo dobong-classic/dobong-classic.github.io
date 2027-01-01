@@ -390,19 +390,12 @@ function markCurrent(row, song) {
   else row.removeAttribute('aria-current');
 }
 
-const length = (sec) => {
-  const h = Math.floor(sec / 3600);
-  const m = Math.floor((sec % 3600) / 60);
-  return h ? `${h}시간 ${m}분` : m ? `${m}분` : `${sec}초`;
-};
-
 function renderRow(song) {
   const text = [
     el('span', { className: `row-composer${song.composer?.length ? '' : ' pending'}`, textContent: composerNames(song) }),
     el('span', { className: 'row-work' },
       el('span', { className: 'row-title', textContent: song.title }),
-      el('span', { className: 'row-meta', textContent: [FORMS[song.form], song.channel].filter(Boolean).join(', ') })),
-    el('span', { className: 'row-length', textContent: length(song.sec) }),
+      el('span', { className: 'row-meta', textContent: FORMS[song.form] ?? '' })),
   ];
   const row = el('div', { className: 'row' });
   row.setAttribute('role', 'listitem');
@@ -436,7 +429,7 @@ async function share() {
 function showStats() {
   const review = songs.filter((s) => s.review).length;
   const day = new Date(data.builtAt).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long', timeZone: 'Asia/Seoul' });
-  $('stats').replaceChildren(el('time', { dateTime: data.builtAt, textContent: data.sample ? '표본 시험판' : `업데이트 ${day}` }));
+  $('stats').replaceChildren(el('time', { dateTime: data.builtAt, textContent: data.sample ? '표본 시험판' : `${day} 업데이트` }));
   $('show-review').hidden = !review;
   $('show-review').textContent = `분류 대기 ${number(review)}곡 보기`;
 }

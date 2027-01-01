@@ -136,12 +136,12 @@ body:not(.in-category) .shuffle-all { order: -1; } /* 대문에서는 단추가 
 .search input::-webkit-search-cancel-button { display: none; }
 .result { margin: 6px 0 14px; color: var(--shade); font-size: .9rem; }
 
-/* 음악회 프로그램처럼: 작곡가, 곡, 길이 */
+/* 음악회 프로그램처럼: 작곡가, 곡 */
 .list { --row: 6; position: relative; }
 .row { position: absolute; left: 0; right: 0; height: 6rem; display: flex; align-items: stretch; border-top: 1px solid var(--thread); }
 .row > button, .row > div {
   flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; text-align: left;
-  display: grid; grid-template: "composer length" auto "work work" auto / 1fr auto; align-content: center; gap: 0 14px;
+  display: grid; grid-template: "composer" auto "work" auto / minmax(0, 1fr); align-content: center;
 }
 .row > button:not(:disabled):hover { background: none; color: var(--wine); font-weight: inherit; }
 .row-composer { grid-area: composer; font: 400 1.1rem/1.4 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -151,7 +151,6 @@ body:not(.in-category) .shuffle-all { order: -1; } /* 대문에서는 단추가 
 .row-work { grid-area: work; min-width: 0; }
 .row-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; line-height: 1.5; }
 .row-meta { display: block; color: var(--shade); font-size: .88rem; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row-length { grid-area: length; color: var(--shade); font-size: .9rem; line-height: 1.8; font-variant-numeric: tabular-nums; }
 .row.current::before { content: ""; position: absolute; left: -14px; top: 1.3rem; bottom: 1.3rem; width: 3px; background: var(--wine); }
 .row.current .row-title { color: var(--wine); }
 .row > a { flex: none; width: 6em; padding-left: 12px; display: grid; place-items: center; text-align: center; font-size: .9rem; line-height: 1.4; }
@@ -239,9 +238,9 @@ footer { padding: 48px 20px calc(48px + env(safe-area-inset-bottom)); display: g
   .directory .folders a, .directory .more { min-height: 38px; align-items: baseline; padding: 5px 0; }
   .content { grid-column: 2; grid-row: 1 / 3; margin-top: 0; }
   .crumbs .to-all { display: none; } /* 메뉴가 늘 보인다. */
-  .row > button, .row > div { grid-template: "composer work length" 1fr / 7em minmax(0, 1fr) auto; align-items: center; gap: 0 20px; }
+  .row > button, .row > div { grid-template: "composer work" 1fr / 7em minmax(0, 1fr); align-items: center; gap: 0 20px; }
   .row-composer { white-space: normal; }
-  .one-composer .row > button, .one-composer .row > div { grid-template: "work length" 1fr / minmax(0, 1fr) auto; }
+  .one-composer .row > button, .one-composer .row > div { grid-template: "work" 1fr / minmax(0, 1fr); }
   .row-title { -webkit-line-clamp: 2; }
 }
 
