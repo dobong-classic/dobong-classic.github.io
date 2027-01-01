@@ -194,7 +194,7 @@
 {"id":"cVSRUNqnUBg","composer":["franck"],"form":"solo","instruments":[],"by":"duet"}
 {"id":"SadlCK72wQE","composer":["luis-bacalov"],"form":"crossover","instruments":[],"by":"duet"}
 {"id":"4M5nX2SRcUI","composer":["rossini"],"form":"chamber","instruments":[],"by":"duet"}
-{"id":"GOP9pQsF9v0","composer":null,"form":"gugak","instruments":["gugak"],"by":"person"}
+{"id":"GOP9pQsF9v0","composer":["ryu-hyeongseon"],"form":"gugak","instruments":["gugak"],"by":"person"}
 {"id":"RqVnOggnjAg","composer":["saint-saens"],"form":"concerto","instruments":[],"by":"duet"}
 {"id":"cYlYLU39wEM","composer":["gounod"],"form":"opera","instruments":[],"by":"duet"}
 {"id":"RqrYNRKcxpk","composer":["bach"],"form":"concerto","instruments":["violin","oboe"],"by":"rule"}
@@ -1671,7 +1671,7 @@
 {"id":"PgcrLj2DAkM","composer":["marquez"],"form":"orchestral","instruments":[],"by":"duet"}
 {"id":"9nlTdNShS7U","composer":[],"form":"gugak","instruments":[],"by":"person"}
 {"id":"nLEvXrCgDtY","composer":["dvorak"],"form":"concerto","instruments":[],"by":"duet"}
-{"id":"TxEAa1OS6d4","composer":null,"form":"korean-song","instruments":["voice"],"by":"person"}
+{"id":"TxEAa1OS6d4","composer":["an-seonghyeon"],"form":"korean-song","instruments":["voice"],"by":"person"}
 {"id":"Z21_VpNipfg","composer":["vivaldi"],"form":"concerto","instruments":[],"by":"duet"}
 {"id":"iygEr7YpNMg","composer":["villa-lobos"],"form":"chamber","instruments":[],"by":"duet"}
 {"id":"eaZuti6fpTA","composer":["villa-lobos"],"form":"song","instruments":[],"by":"duet"}

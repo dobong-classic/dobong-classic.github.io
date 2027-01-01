@@ -81,7 +81,7 @@ button:disabled { color: var(--shade); cursor: default; }
 .resume:not(:disabled):hover span { color: inherit; }
 .switch { padding: 12px 0 14px; border-top: 1px solid var(--thread); font-size: .9rem; }
 .switch-actions { display: flex; gap: 8px; margin-top: 10px; }
-.switch-actions button { flex: auto; min-height: 42px; padding: 6px 4px; font-size: .88rem; white-space: nowrap; }
+.switch-actions button { flex: 1 1 0; min-width: 0; min-height: 42px; padding: 6px 2px; font-size: clamp(.7rem, 3.6vw, .88rem); white-space: nowrap; }
 .notice:not(:empty) { margin: 4px 0 12px; padding-left: 14px; border-left: 3px solid var(--wine); }
 .notice button, .notice a { margin-top: 8px; }
 .notice p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
@@ -96,6 +96,9 @@ button:disabled { color: var(--shade); cursor: default; }
 .by-all li:first-child a { font-size: 1.1rem; }
 .by-all li + li a { gap: 6px; color: var(--shade); font-size: .76rem; letter-spacing: -.03em; white-space: nowrap; }
 .by-all li + li a[aria-current] { color: var(--wine); font-weight: 400; }
+.source { margin-top: 36px; }
+.source a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 0; text-decoration: none; }
+.source svg { width: 1.5em; fill: currentColor; }
 .directory h2 { margin-bottom: 8px; font: 300 1.35rem/1.4 var(--serif); }
 .directory h3 { margin: 22px 0 2px; color: var(--wine); font: 400 1.05rem/1.5 var(--serif); }
 .folders { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6em, 1fr)); column-gap: 28px; }
@@ -114,8 +117,8 @@ button:disabled { color: var(--shade); cursor: default; }
 .crumbs a { min-height: 48px; display: inline-flex; align-items: center; }
 .category h2 { text-wrap: balance; font: 300 1.6rem/1.4 var(--serif); letter-spacing: -.02em; outline: none; }
 .original { margin-top: 2px; color: var(--shade); font: 300 1rem/1.5 var(--serif); }
-.category-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-.category-actions button { min-height: 44px; padding: 8px 18px; font-size: .92rem; }
+.category-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 440px; margin-top: 24px; }
+.category-actions button { min-height: 44px; padding: 8px 2px; font-size: clamp(.7rem, 3.6vw, .92rem); white-space: nowrap; }
 .category .folders { margin: 28px 0 0; }
 .category .more { display: block; }
 .category + .all + .result { margin-top: 22px; }

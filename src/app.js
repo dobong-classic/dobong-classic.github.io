@@ -139,7 +139,7 @@ function showNotice(notice, { keepSkipped = false } = {}) {
 }
 
 function composerNames(song) {
-  if (song.composer === null) return song.review ? '작곡가 확인 전' : '';
+  if (song.composer === null) return song.review ? '작곡가 확인 전' : '여러 작곡가';
   return song.composer.map((id) => data.composers[id].name).join(', ') || '전통곡·작자 미상';
 }
 
@@ -276,7 +276,12 @@ function drawDirectory() {
   });
   const all = el('section', { className: 'by-all' }, el('ul', { className: 'folders' }, folder({ all: true }, '모든 곡', songs.length),
     outside.length ? folder({ outside: true }, '유튜브에서만 들을 수 있는 곡', outside.length) : ''));
-  $('directory').replaceChildren(all, ...sections.filter(Boolean));
+  const source = data.playlistId ? el('p', { className: 'source' }, el('a', {
+    href: `https://www.youtube.com/playlist?list=${encodeURIComponent(data.playlistId)}`, target: '_blank', rel: 'noopener', textContent: '유튜브 재생목록',
+  })) : '';
+  // 유튜브 아이콘 모양에 글자색을 입힌다.
+  if (source) source.firstChild.insertAdjacentHTML('afterbegin', '<svg viewBox="0 3.5 24 17" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>');
+  $('directory').replaceChildren(all, ...sections.filter(Boolean), source);
 }
 
 /** 분류 페이지 안의 하위 분류. 작곡가 안에서는 편성으로, 그 밖에는 작곡가로 나눈다. */
@@ -395,7 +400,8 @@ function renderRow(song) {
     el('span', { className: `row-composer${song.composer?.length ? '' : ' pending'}`, textContent: composerNames(song) }),
     el('span', { className: 'row-work' },
       el('span', { className: 'row-title', textContent: song.title }),
-      el('span', { className: 'row-meta', textContent: FORMS[song.form] ?? '' })),
+      // 편성을 골라 보고 있으면 곡마다 같은 말이 되풀이되므로 적지 않는다.
+      filter.form ? '' : el('span', { className: 'row-meta', textContent: FORMS[song.form] ?? '' })),
   ];
   const row = el('div', { className: 'row' });
   row.setAttribute('role', 'listitem');

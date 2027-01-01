@@ -19,7 +19,7 @@
 ## 데이터
 
 - `data/songs.jsonl`: 한 줄에 한 곡. 유튜브 제목은 넣지 않는다.
-  - `composer`: 작곡가 ID 배열. `[]`는 전통곡·작자 미상, `null`은 아직 모름
+  - `composer`: 작곡가 ID 배열. `[]`는 전통곡·작자 미상, `null`은 여러 작곡가의 메들리(`review`가 `true`면 아직 모름)
   - `form`: `orchestral` `concerto` `chamber` `piano` `solo` `opera` `song` `korean-song` `gugak` `choral` `crossover` 또는 `null`
   - `review`: 사람이 봐야 하면 `true`
   - `by`: `rule`, `duet`, `person`. 스크립트는 `rule`만 고친다

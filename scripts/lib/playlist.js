@@ -25,6 +25,7 @@ export function buildPlaylist(source, songs, dict) {
   return {
     builtAt: source.fetchedAt,
     ...(source.sample && { sample: true }),
+    ...(source.playlistId && { playlistId: source.playlistId }), // 분류 메뉴 끝의 재생목록 링크
     counts: {
       total: source.items.length + source.unavailable,
       playable: count((s) => s.embeddable),
