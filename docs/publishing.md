@@ -1,6 +1,6 @@
 # 퍼블리싱
 
-매일 아침 새 추천곡이 홈페이지에 올라가기까지의 정상적인 프로세스의 순서다.
+매일 아침 새 추천곡이 홈페이지에 올라가기까지의 정상적인 프로세스를 그린 시퀀스 다이어그램이다.
 
 ```mermaid
 sequenceDiagram
@@ -105,45 +105,39 @@ GitHub의 예약 실행은 정한 시각보다 늦어지거나 빠질 수 있다
 ### 까닭: 듀엣에게는 제약이 있다
 
 > [!IMPORTANT]
-> **클로드 듀엣은 스스로 판단한 내용을 사람의 확인 없이 공개하지 않는다.**
-> 운영자가 만든 기준이 아니다. **Anthropic이 만든 AI Agent인 클로드 듀엣에 처음부터 들어 있는 제약이고**, 운영자가 설정으로 끌 수 없다.
+> **클로드 듀엣은 공개된 곳에 올리기 전에 매번 사람의 승인을 받는다.**
+> 운영자가 만든 기준이 아니라 듀엣이 따르는 지시다. 미리 "앞으로는 묻지 말라"고 정해 두어도 생략할 수 없다고 한다. 지시의 원문은 볼 수 없어서 듀엣의 답으로 확인했다. 자세한 것은 아래의 ["제약의 근거"](#제약의-근거)에 있다.
 
-곡의 작곡가와 편성을 정하는 것은 판단이다. 그리고 이 저장소의 `main`에 push하면 곧바로 홈페이지가 바뀐다. 그래서 듀엣이 분류하면 공개하기 전에 날마다 사람의 확인을 받아야 한다. 미리 "앞으로는 묻지 말라"고 정해 두어도 이 확인은 생략할 수 없다.
+이 저장소의 `main`에 push하면 곧바로 홈페이지가 바뀐다. 그래서 듀엣이 분류해서 올리려면 날마다 사람의 승인을 받아야 한다.
 
 그런데 운영자가 바란 것은 아무도 승인하지 않아도 매일 아침 새 곡이 올라가는 것이다. 이 제약과 바람이 부딪쳐서 일을 나누게 되었다.
 
 ### 그러면 재생목록에는 어떻게 넣나
 
-재생목록에 넣은 곡도 결국 홈페이지에 올라간다. 그래도 이 일은 날마다 확인받지 않는다. 무엇이 공개되는지가 아니라, 공개되는 내용을 누가 정했는지가 다르기 때문이다.
-
-| 하는 일 | 내용을 정한 쪽 | 날마다 사람의 확인 |
-|---|---|---|
-| 추천된 곡을 재생목록에 추가 | 추천한 사람. 듀엣은 운영자가 시킨 대로 옮긴다 | 필요 없음 |
-| 듀엣이 작곡가와 편성을 정해 분류표에 적기 | 듀엣 | **필요함** |
-| GitHub Actions가 분류하고 배포 | 운영자가 확인하고 켠 정해진 순서. 값은 Gemini가 답하고 코드가 확인한다 | 필요 없음 |
+재생목록에 넣은 곡도 결국 홈페이지에 올라간다. 그래도 듀엣은 이 일을 날마다 승인받지 않는다. 듀엣은 추천된 곡을 운영자가 시킨 대로 옮길 뿐, 내용을 스스로 정하지 않기 때문이라고 설명했다. 이것은 지시에 적힌 기준이 아니라 듀엣의 해석이다.
 
 ### 이 제약이 없었다면
 
-구조는 훨씬 단순했을 것이다. 뒤에 나오는 ["잘못된 분류를 바로잡는 프로세스의 순서"](#잘못된-분류를-바로잡는-프로세스의-순서) 장의 그림에서 "공개된 곳에 올리기 전에 사람이 확인하는 단계"만 뺀 모양이면 됐다.
+구조는 훨씬 단순했을 것이다. 뒤에 나오는 ["잘못된 분류를 바로잡는 프로세스의 시퀀스"](#잘못된-분류를-바로잡는-프로세스의-시퀀스) 장의 그림에서 "공개된 곳에 올리기 전에 사람이 확인하는 단계"만 뺀 모양이면 됐다.
 
 듀엣이 영상의 설명과 댓글을 보고 분류해서 바로 push하고, GitHub Actions는 그 push를 받아 배포만 하면 된다. Gemini API도, 새 곡을 찾으려고 10분 간격으로 세 번 도는 타이머도 필요 없었을 것이다.
 
 ### 제약을 지키면서 자동화할 방법을 찾았다
 
-제약을 돌아가는 방법은 쓰지 않기로 하고, 지키면서 다음 세 가지를 모두 이룰 방법을 견주어 보았다. 매일 아침 아무도 승인하지 않아도 새 곡이 올라가고(O1), 돈이 들지 않고(O5), 제목만 보고 짐작하지 않는 것(D1)이다.
+제약을 피해 가는 방법은 쓰지 않기로 하고, 지키면서 다음 세 가지를 모두 이룰 방법을 견주어 보았다. 매일 아침 아무도 승인하지 않아도 새 곡이 올라가고(O1), 돈이 들지 않고(O5), 제목만 보고 짐작하지 않는 것(D1)이다.
 
 | 방법 | 결과 |
 |---|---|
-| 듀엣이 분류하고 `main`에 push | 듀엣의 제약 때문에 할 수 없다 |
+| 듀엣이 분류하고 `main`에 push | 올릴 때마다 승인을 받아야 해서, 승인 없이 저절로 올라가게 할 수 없다 |
 | 듀엣이 분류하고 운영자가 매일 승인 | 할 수 있지만 날마다 사람 손이 든다. 승인이 늦으면 새 곡도 늦게 분류된다 |
-| 듀엣이 비공개 저장소에 적고 GitHub Actions가 가져와 배포 | 사람의 확인 없이 공개되는 것은 똑같다. 제약을 돌아가는 것이라 쓰지 않는다 |
+| 듀엣이 비공개 저장소에 적고 GitHub Actions가 가져와 배포 | 사람의 확인 없이 공개되는 것은 똑같다. 제약을 피해 가는 것이라 쓰지 않는다 |
 | 스크립트의 규칙으로 제목만 보고 분류 | 제목에 작곡가가 없거나 틀린 영상이 있어 D1을 지킬 수 없다 |
 | GitHub Actions가 유료 AI API로 분류 | 돈이 들어 O5에 어긋난다 |
 | **GitHub Actions가 Gemini API의 무료 한도 안에서 분류** | **고른 방법.** 세 가지를 모두 지킨다 |
 
 ### 사람은 무엇을 확인하나
 
-날마다 곡 하나하나를 승인하는 대신, 무엇을 어떻게 올릴지 정한 코드를 운영자가 한 번 확인하고 켠다. 그 뒤로 도는 것은 AI Agent가 그때그때 내리는 판단이 아니라 정해진 순서다.
+날마다 곡 하나하나를 승인하는 대신, 무엇을 어떻게 올릴지 정한 코드를 운영자가 한 번 확인하고 켠다. 그 뒤로는 날마다 정해진 절차대로 돈다. 분류하는 값은 Gemini가 정하고, 코드가 확인한다.
 
 - Gemini는 작곡가와 편성의 값만 답한다. 저장소에 쓰거나 배포할 권한이 없다.
 - 그 값은 코드의 확인을 모두 통과해야 분류표에 적힌다. 통과하지 못하면 "작곡가 확인 전"으로 나온다.
@@ -153,35 +147,40 @@ GitHub의 예약 실행은 정한 시각보다 늦어지거나 빠질 수 있다
 
 - 부품이 늘었다. Gemini API 키를 관리해야 하고, 무료 한도와 모델이 바뀌면 영향을 받는다.
 - 듀엣과 GitHub Actions가 서로 신호를 주고받지 않으므로 타이머를 세 번 돌린다.
-- 틀린 분류가 사람 눈을 거치지 않고 올라갈 수 있다. 켜기 전에 이미 분류된 곡으로 시험했고, 오답이 5%쯤, 목록에 없는 새 작곡가의 곡에서는 8%쯤 나왔다([시험 결과](gemini-classification-tuning.md#시험-결과)). 그래서 클로드 듀엣이 매일 아침 10시쯤 새로 올라간 분류를 확인해 운영자에게 알린다. 틀린 것은 ["잘못된 분류를 바로잡는 프로세스의 순서"](#잘못된-분류를-바로잡는-프로세스의-순서) 장의 순서대로 고친다.
+- 틀린 분류가 사람 눈을 거치지 않고 올라갈 수 있다. 켜기 전에 이미 분류된 곡으로 시험했고, 오답이 5%쯤, 목록에 없는 새 작곡가의 곡에서는 8%쯤 나왔다([시험 결과](gemini-classification-tuning.md#시험-결과)). 그래서 클로드 듀엣이 매일 아침 10시쯤 새로 올라간 분류를 확인해 운영자에게 알린다. 틀린 것은 ["잘못된 분류를 바로잡는 프로세스의 시퀀스"](#잘못된-분류를-바로잡는-프로세스의-시퀀스) 장의 시퀀스대로 고친다.
 
 ### 언제 다시 볼까
 
-이 제약이 없어지면, 곧 듀엣이 예약 실행에서도 공개된 곳에 올릴 수 있게 되면 이 구조를 다시 본다. 그때는 위의 "이 제약이 없었다면"에 적은 단순한 구조로 바꿀 수 있다.
+이 제약이 없어지면, 곧 듀엣이 승인을 받지 않고도 공개된 곳에 올릴 수 있게 되면 이 구조를 다시 본다. 그때는 위의 "이 제약이 없었다면"에 적은 단순한 구조로 바꿀 수 있다.
 
 ### 제약의 근거
 
-이 제약은 두 가지로 확인했다.
+확인된 정도가 서로 달라서 나누어 적는다.
 
-- **Anthropic의 공개 문서:** 클로드 듀엣은 중요한 행동을 하기 전에 사람의 승인을 받도록 만들어졌고, 규칙을 정해 두어도 위험이 큰 행동은 승인을 받는다.
-- **클로드 듀엣의 답:** 공개된 곳에 올리는 일이 그런 행동에 들어간다. "공개되는 내용을 누가 정했는지"는 듀엣이 이 제약을 이 프로젝트에 맞춰 설명한 말이다.
+| 내용 | 무엇으로 확인했나 |
+|---|---|
+| 중요한 행동을 하기 전에 사람의 승인을 받는다. 규칙을 정해 두어도 위험이 큰 행동은 승인을 받는다 | Anthropic의 공개 문서 |
+| 공개된 곳에 올리기 전에는 매번 승인을 받고, "묻지 말라"는 규칙으로도 생략할 수 없다 | 듀엣의 답. 그런 지시가 있다고 했지만 원문은 보여 줄 수 없다고 했다 |
+| 공개 저장소에 push하는 것이 실제로 막힌다 | 듀엣이 전한 일. 2027년 1월 1일에 자동 안전 확인에 막혔고, 운영자가 글로 승인한 뒤에 올라갔다 |
+| 이 저장소에 push하는 것은 공개된 곳에 올리는 일이다 | 듀엣의 해석. push하면 바로 홈페이지가 바뀌므로 이 문서도 그렇게 본다 |
+| 비공개 저장소를 거쳐 저절로 공개되게 하는 것도 승인 없이 올리는 일이다 | 듀엣의 해석. 사람의 승인 없이 공개되는 것은 똑같으므로 이 문서도 그렇게 본다 |
+| 시킨 대로 옮기는 일은 날마다 승인받지 않아도 된다 | 듀엣의 해석. 지시에는 누가 내용을 정했는지를 따지는 말이 없다고 한다 |
 
-| 근거 | 내용 | 어디까지 말해 주나 |
-|---|---|---|
-| [Claude Duet 시작하기](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet.md) (Anthropic 도움말) | 중요한 행동을 하기 전에는 무엇을 할지 보여 주고 승인을 기다리도록 만들었다. 규칙을 정해 두어도 위험이 큰 행동은 승인을 받는다 | 승인을 받는 원칙. 공개된 곳에 올리는 일을 따로 적지는 않았다 |
-| [Claude Duet 소개](https://claude.com/resources/articles/claude-duet) (Anthropic) | 공개 글의 예로, 채용 공고를 사용자가 고치고 승인하면 LinkedIn에 올린다고 적었다 | 공개 글은 사람이 승인한 뒤 올린다는 예 |
-| [안전하고 믿을 수 있는 에이전트를 만드는 원칙](https://www.anthropic.com/news/our-framework-for-developing-safe-and-trustworthy-agents) (Anthropic) | 특히 영향이 큰 결정을 하기 전에는 사람이 통제권을 가져야 한다 | 위의 동작이 나온 까닭 |
-| 클로드 듀엣의 답 (2027년 1월 1일) | 예약 실행에서는 공개 저장소에 push할 수 없다. 비공개 저장소를 거쳐 저절로 공개되게 하는 것도 같은 일이라 할 수 없다 | 이 프로젝트에 직접 적용되는 제약 |
+참고한 공개 문서는 다음과 같다. 2027년 1월 1일에 확인했다.
 
-앞의 세 문서는 2027년 1월 1일에 확인했다. 도움말에는 예약 작업이 언제나 먼저 묻지는 않는다는 말도 있다. 공개된 곳에 올리는 일은 예약 실행에서 하지 않는다고 똑같이 적힌 공개 문서는 찾지 못했다. 그 부분의 근거는 듀엣의 답이다.
+- [Claude Duet 시작하기](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet.md) (Anthropic 도움말): 중요한 행동을 하기 전에는 무엇을 할지 보여 주고 승인을 기다린다. 예약 작업이 언제나 먼저 묻지는 않는다는 말도 있다.
+- [Claude Duet 소개](https://claude.com/resources/articles/claude-duet) (Anthropic): 채용 공고를 사용자가 고치고 승인하면 LinkedIn에 올리는 예가 있다.
+- [안전하고 믿을 수 있는 에이전트를 만드는 원칙](https://www.anthropic.com/news/our-framework-for-developing-safe-and-trustworthy-agents) (Anthropic): 특히 영향이 큰 결정을 하기 전에는 사람이 통제권을 가져야 한다.
+
+공개된 곳에 올릴 때마다 승인을 받아야 한다고 똑같이 적힌 공개 문서는 찾지 못했다.
 
 ## Gemini의 분류 기준을 다듬은 방법
 
 듀엣의 제약 때문에 매일 아침의 분류는 GitHub Actions에서 Gemini가 한다. 틀린 분류도 사람의 확인 없이 바로 공개되므로, 켜기 전에 분류 기준을 다듬고 시험했다.
 
-다듬은 순서와 채점 기준, 시험 결과, 그 결과의 한계는 [Gemini의 분류 기준을 다듬은 방법](gemini-classification-tuning.md) 문서에 있다.
+다듬은 과정과 채점 기준, 시험 결과, 그 결과의 한계는 [Gemini의 분류 기준을 다듬은 방법](gemini-classification-tuning.md) 문서에 있다.
 
-## 잘못된 분류를 바로잡는 프로세스의 순서
+## 잘못된 분류를 바로잡는 프로세스의 시퀀스
 
 ```mermaid
 sequenceDiagram
@@ -208,7 +207,7 @@ sequenceDiagram
   Y-->>D: 설명, 댓글
   deactivate Y
   rect rgba(255, 193, 7, 0.2)
-    Note over D: 듀엣의 판단<br/>(운영자의 승인 없이는 공개하지 않음)
+    Note over D: 듀엣이 분류를 고침<br/>(운영자의 승인을 받기 전에는 올리지 않음)
     D->>D: 분류를 고치고 "사람이 정함"으로 적음 (아직 Push 안 함)
   end
   D->>D: 형식 검사와 테스트
@@ -237,18 +236,17 @@ sequenceDiagram
   deactivate A
 ```
 
-[sequencediagram.org에서 크게 보기](https://sequencediagram.org/index.html#initialData=C4S2BsFMAJAzxxursDgt1AhvYDU7A+ndQNQOBj2wGuPSAIy4BdNgPOOA6HdICg9FgheOAMdYDJ1gA5MBQAhgK7AD2AdlwC2AI0gAnNgAcO40AGMQM-sGgAiANWAXOa2ASMcCFi9BKAWmcCUPQG6AOv0AjzYEhe6IBcFwBntgXaHogTebAIqOAazrXQOAGdoAGlpWQUlDhV1DTwrfkAWscBAMcAE8f8g6AAFcLkQRWVVTQBBAEloYoBzSBUExwpAHZboQAGWwGPRjOCAEVzIwtiATV4uABUuMQTkwEGB6EASQcBQrsAfmuhAZGbAADqO6H6e-KiYzQBxMAAJMYr5UAFAhIBhUoB6a86N4u2C6KKNQ+ATkWhxSCkvASgEOa1BoQA6Kxt9q9dh8vj9shxqldrPYnG5PL5oIAJNcAGcuAF3GWBsjmw2PxeMAYLwAG4SUIALjBgAAa6CAAaXABwdgAcawAZDdY1IBE8eBLMAqmuAD3HoIAQCbU4uBgBFx6CAHB7ADU1bBCAFoAHxZRn46DAwAC48zoPjJoANVcAJ02AA5roIAZUcAPZ2cc4gakcSnZNhZTWdRnApYmwA6q9BAAgT8olgBumx2gF1u7oAE0gHCd0ZgOU6mv2jJYgAg66CAQAnADHrYOggBSxwC1M5Hna6YND9mqvYzBUyADTQQAdy4BGQbY8cTUar0GhaY1-UZ8yWaxL5Z7lbdW36dY13tmcxbay7CaTfa2lXEQykLVahFI0AA2ilUoRAJ1D4sAY6P4wApTdBAK81gBwa00saCAKVHADLjAF02IPF3QLBLUADTnrTUPBdUAVAnAAtVtRKDzL9oAACi8QBByeyLhAgAC2gQAJUegGCAEo2BqWN-3raBAFQ19xAACa7BAAEx6BABlFwASocADqWKK1RlLUAHTnoEbJiOxbQAf2s5Ft6OgQAGmoWLBABeewAb0egQAYSYrZN3U9Si1EAGjHABIOtQ1yndScnJN0aTpbUn2fZBAGeawAF0egbSfAYSU7OsSDoDFU0HxIQARmoAOmsc1AA9O6B8CVeVAB+JwAXLugAB2QAInsAAN7AAZF6BzUAHaGuIzaAr0AbB7DSAzCcLUvtoW7DcYzJCkqVpcR+0ZDyoMDA1rH2SAhBAfgQBZTKaEADvr32-Nhaw1YpGSyLDsJZQAZscAGwXABhVigsAy-lSrdF4Kt7N1oWKTVxugejA0AEpboAJd9ABk+hpOHAVRJMAVsWFjYPaNSORlAAmBs7CWgQAGHsAG+WUMAX1HoAARhQEijL7EkXreuBoEAF9GfDvd8xUMyqYBJUzarpWG+LBKg5MAEPHSPAQIYEADm7ABwJxUVSx6BzPq2HAD1RwAcQccwAGzq+lgsEAD9rAABmqhAAJx9gyLR7aYBeIA)
+[sequencediagram.org에서 크게 보기](https://sequencediagram.org/index.html#initialData=C4S2BsFMAJAzxxursDgt1AhvYDU7A+ndQNQOBj2wGuPSAIy4BdNgPOOA6HdICg9FgheOAMdYDJ1gA5MBQAhgK7AD2AdlwC2AI0gAnNgAcO40AGMQM-sGgAiANWAXOa2ASMcCFi9BKAWmcCUPQG6AOv0AjzYEhe6IBcFwBntgXaHogTebAIqOAazrXQOAGdoAGlpWQUlDhV1DTwrfkAWscBAMcAE8f8g6AAFcLkQRWVVTQBBAEloYoBzSBUExwpAHZboQAGWwGPRjOCAEVzIwtiATV4uABUuMQTkwEGB6EASQcBQrsAfmuhAZGbAADqO6H6e-KiYzQBxMAAJMYr5UAFAhIBhUoB6a86N4u2C6KKNQ+ATkWhxSCkvASgEOa1BoQA6Kxt9q9dh8vj9shxqldrPYnG5PL5oIAJNcAGcuAF3GWBsjmw2PxeMAYLwAG4SUIALjBgAAa6CAAaXABwdgAcawAZDdY1IBE8eBLMAqmuAD3HoIAQCbU4uBgBFx6CAHB7ADU1bBCAFoAHxZRn46DAwAC48zoPjJoANVcAJ02AA5roIAZUcAPZ2cc4gakcSnZNhZTWdRnApYmwA6q9BAAgT8olgBumx2gF1u7oAE0gHCd0ZgOU6mv2jJYgAg66CAQAnADHrYOggBSxwC1M5Hna6YND9mqvYzBUyADTQQAdy4BGQbY8cTUar0GhaY1-UZ8yWaxL5Z7lbdW36dY13tmcxbay7CaTfa2lXEQykLVauvQWEtgAs56AAbRSqUIgE6h0XywDYPQxJYAF0cAKU3QQA0Yz4WNBAFKjgAy4wAumwg6Lke0CWoAGnPWmoeC6oAqBOABaraiUHmAHQAAFF4gCDk9kXCBAAFtAgASo9ASEAJRsDUsagfW0CAKhr7iAAE12CAAJj0CADKLgAlQ4AHUt0VqjKWoAOnPQI2HEdi2gA-tZyLasdAgANNQsWCAC89gA3o9AgAwkxWybup69FqJ+gAkHWoa5TrpOTkm6NJ0tq0CAK81gA4NcggDPNS+X4+M+EovtY8HQGKpofiQgAjNQAdNY5qAB6d0D4Eq8qAD8TgAuXdAADsgARPYAAb2AAyL0DmoAO0MCRm0B3g+hoQVkBGETpfbQt2G4xmSFJUrS4j9oyfkIYGBrWPskBCCA-AgCy+U0IAHfW-oBbC1hqxSMhVREsoAM2OADYLgAwqxQWB5fy1Vui8dW9m60LFJqs3QKxgaACUt0AEr+gAyfQ0nDgKo8mAK2LCxsMdGpHIygATA9dhLQIADD2ADfLWGAL6j0AAIwoFR5l9iSn3fXA0CAC+jPhvr+YpmfVMAklZzV0kjIlglQKmACHj1HgIEMCABzdgA4E4qKr49ANmtUjgB6o4AOINfoADZ3-SwWCAB+1gAAzVQgAE4+wNHYwdMDFEAA)
 
 ## 누가 무엇을 올리나
 
 | 올리는 것 | 누가 | 먼저 물어야 하나 |
 |---|---|---|
-| 그날 추가한 새 곡의 분류, 새 작곡가 | GitHub Actions | 아니다. 확인을 모두 통과한 것만 적는다 |
+| 그날 추가한 새 곡의 분류, 새 작곡가 | GitHub Actions | 아니다. 확인을 모두 통과한 분류만 적고, 나머지는 분류 대기로 적는다 |
 | 분류 대기로 남은 곡 | GitHub Actions | 아니다. 매일 다시 묻고 확인을 모두 통과하면 적는다 |
 | 이미 있는 분류 | 개발하는 사람이나 AI Agent | 그렇다. 고칠 값과 근거를 보이고 답을 받은 뒤 올린다 |
 | 화면, 기능 | 개발하는 사람이나 AI Agent | 그렇다. 시험판을 보이고 답을 받은 뒤 올린다 |
-| 운영자가 말한 대로 고친 문서 | 개발하는 사람이나, 클로드 듀엣이 아닌 AI Agent | 아니다. `npm run privacy`를 통과하면 올린다 |
-| 운영자가 말한 대로 고친 문서 | 클로드 듀엣 | 그렇다. 공개된 곳에 직접 push할 때는 문서도 고친 글을 보이고 답을 받은 뒤 올린다 |
+| 운영자가 말한 대로 고친 문서 | 개발하는 사람이나 AI Agent | 아니다. `npm run privacy`를 통과하면 올린다. 클로드 듀엣은 [제약](#제약의-근거)이 있어 승인을 받은 뒤 올린다 |
 
 - `main`에 push하면 곧바로 공개된다.
 - 강제 push를 하지 않는다. 충돌하면 최신 내용을 받은 뒤 다시 올린다.
