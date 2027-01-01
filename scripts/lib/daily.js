@@ -1,6 +1,6 @@
 // 매일의 실행이 무엇을 묻고, 어떻게 적고, 언제 배포할지 정한다.
 
-/** 분류표에 없는 새 곡과, 지난 실행에서 확인하지 못해 분류 대기로 남긴 곡. 사람이나 듀엣이 적은 줄은 다시 묻지 않는다. */
+/** 분류표에 없는 새 곡과, 지난 실행에서 확인하지 못해 분류 대기로 남긴 곡. 사람이나 AI Agent가 적은 줄은 다시 묻지 않는다. */
 export function findTargets(source, songs) {
   const byId = new Map(songs.map((s) => [s.id, s]));
   return {

@@ -1,6 +1,6 @@
 // npm run classify: 분류표에 없는 새 곡을 Gemini에게 물어 data/에 적는다.
 //   --retry   남는 자리에서 분류 대기로 남은 곡도 다시 묻는다
-// 사람이나 듀엣이 적은 줄은 고치지 않는다 (D2). 확인하지 못한 곡은 review로 적어 분류 대기로 남긴다 (D1).
+// 사람이나 AI Agent가 적은 줄은 고치지 않는다 (D2). 확인하지 못한 곡은 review로 적어 분류 대기로 남긴다 (D1).
 // 오류로 묻지 못한 새 곡은 적지 않으므로 다음에 돌 때 다시 묻는다. 그래도 페이지에는 "작곡가 확인 전"으로 나온다.
 import { findTargets, mergeSongs, pickTargets } from './lib/daily.js';
 import { fail, loadCache, loadData, readJson, root, setOutput, writeComposers, writeSongs } from './lib/data.js';
