@@ -18,7 +18,7 @@ const playlist = buildPlaylist(source, songs, dict);
 const address = config.address && new URL(config.address.replace(/\/*$/, '/')).href;
 const card = address ? [
   `<meta property="og:url" content="${address}">`,
-  `<meta property="og:image" content="${address}card.jpg?v=2">`,
+  `<meta property="og:image" content="${address}card.jpg?v=3">`,
   '<meta property="og:image:width" content="1200">',
   '<meta property="og:image:height" content="630">',
   `<meta property="og:image:alt" content="${config.title}">`,

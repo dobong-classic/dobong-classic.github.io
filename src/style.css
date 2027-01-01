@@ -74,6 +74,11 @@ button:disabled { color: var(--shade); cursor: default; }
 .controls #play:not(.playing) .to-pause, .controls #play.playing .to-play { display: none; }
 .controls #play:not(:disabled):hover { background: var(--dress); color: var(--cloth); }
 .controls button:disabled { opacity: .4; }
+.resume { display: block; width: 100%; min-height: 44px; margin: 2px 0 6px; padding: 8px 0; border: 0; color: var(--shade); font: 400 .9rem/1.5 var(--serif); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.resume[hidden] { display: none; }
+.resume span { margin-left: .5em; color: var(--dress); }
+.resume:not(:disabled):hover { background: none; }
+.resume:not(:disabled):hover span { color: inherit; }
 .switch { padding: 12px 0 14px; border-top: 1px solid var(--thread); font-size: .9rem; }
 .switch-actions { display: flex; gap: 8px; margin-top: 10px; }
 .switch-actions button { flex: auto; min-height: 42px; padding: 6px 4px; font-size: .88rem; white-space: nowrap; }

@@ -152,9 +152,12 @@ function showNow() {
   if (song) {
     $('now-title').textContent = song.title;
     const place = `${queue.shuffled ? '셔플' : '순서대로'} ${number(queue.pos + 1)}/${number(queue.order.length)}`;
-    $('now-meta').textContent = [...new Set([composerNames(song), ...describe(queueFilter, data.composers).split(' · '), place])].filter(Boolean).join(' · ');
-    if (consented()) save('queue', { ...queue.save(), filter: queueFilter });
+    const where = playback.started ? [composerNames(song), ...describe(queueFilter, data.composers).split(' · '), place] : ['최근 추천곡', composerNames(song)];
+    $('now-meta').textContent = [...new Set(where)].filter(Boolean).join(' · ');
+    if (consented() && playback.started) save('queue', { ...queue.save(), filter: queueFilter });
   }
+  if (playback.started) earlier = null;
+  $('resume').hidden = !earlier;
   list.eachRow(markCurrent);
   showListening();
 }
@@ -162,7 +165,7 @@ function showNow() {
 /** 와인색 단추는 지금 듣는 방식을 뜻한다. 다른 묶음을 듣고 있으면 둘 다 비워 둔다. */
 const bundle = (f) => (isEmpty(f) || f.all ? 'all' : toHash(f));
 function showListening() {
-  const here = Boolean(queue.current) && bundle(queueFilter) === bundle(filter);
+  const here = playback.started && Boolean(queue.current) && bundle(queueFilter) === bundle(filter);
   for (const page of ['category', 'all']) {
     $(`${page}-shuffle`).setAttribute('aria-pressed', here && queue.shuffled);
     $(`${page}-order`).setAttribute('aria-pressed', here && !queue.shuffled);
@@ -422,15 +425,28 @@ function showStats() {
   $('show-review').textContent = `분류 대기 ${number(review)}곡 보기`;
 }
 
-function restore() {
-  if (!consented()) return;
-  const saved = load('queue');
-  if (!saved) return;
-  const f = fromHash(toHash(saved.filter ?? {}), songs);
-  if (queue.restore(saved, playableIds(f))) {
-    queueFilter = f;
-    playback.prepare();
+/** 접속하면 가장 최근에 추천받은 곡을 건다. 지난번에 듣던 곡이 따로 있으면 이어 듣는 단추를 남긴다. */
+let earlier = null;
+function welcome() {
+  queue.startInOrder(playableIds({}));
+  if (!consented()) {
+    showNow();
+    return;
   }
+  const saved = load('queue');
+  const f = fromHash(toHash(saved?.filter ?? {}), songs);
+  const before = new Queue();
+  if (before.restore(saved, playableIds(f)) && before.current !== queue.current) {
+    earlier = { queue: before.save(), filter: f };
+    $('resume-title').textContent = byId.get(before.current).title;
+  }
+  playback.prepare();
+}
+
+function resume() {
+  queueFilter = earlier.filter;
+  queue.restore(earlier.queue, playableIds(queueFilter));
+  playback.start();
 }
 
 async function main() {
@@ -512,7 +528,8 @@ async function main() {
     if (document.visibilityState === 'visible' && playback.playing) keepScreenOn(true);
   });
 
-  restore(); // 플레이어가 들어서면 동의 버튼이 없어지므로 맨 나중에 한다.
+  $('resume').onclick = resume;
+  welcome(); // 플레이어가 들어서면 동의 버튼이 없어지므로 맨 나중에 한다.
 }
 
 main();
