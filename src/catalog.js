@@ -115,3 +115,9 @@ export function byLetter(ids, composers) {
   }
   return [...groups];
 }
+
+/** 페이지 맨 아래에 적는 배포 시각. 어느 나라에서 보아도 한국 시각이다. 예: 1월 1일 20:15 배포 */
+export function deployedText(iso) {
+  const options = { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Seoul' };
+  return `${new Date(iso).toLocaleString('ko-KR', options)} 배포`;
+}

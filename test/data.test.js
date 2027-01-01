@@ -4,7 +4,7 @@ import { contains, koreanComposer, suggest } from '../scripts/lib/classify.js';
 import { loadData, parseSongs, validateComposers } from '../scripts/lib/data.js';
 import { buildPlaylist, shrinkProblem } from '../scripts/lib/playlist.js';
 import { fetchPlaylist, koreanDate, seconds } from '../scripts/lib/youtube.js';
-import { byLetter, facetCounts, fromHash, matches, nameComposers, search, searchText, toHash } from '../src/catalog.js';
+import { byLetter, deployedText, facetCounts, fromHash, matches, nameComposers, search, searchText, toHash } from '../src/catalog.js';
 
 const { dict, errors } = loadData();
 const guess = (title) => suggest('00000000000', title, dict).song;
@@ -197,4 +197,9 @@ test('페이지에서 빼기로 한 영상은 목록에 넣지 않는다', () =>
   const playlist = buildPlaylist({ fetchedAt: '2026-12-22T00:00:00Z', items: [item(1), item(2)], unavailable: 0 }, songs, dict);
   assert.deepEqual(playlist.songs.map((s) => s.id), [vid(2)]);
   assert.equal(playlist.counts.hidden, 1);
+});
+
+test('배포 시각은 한국 시각으로, 24시간제로 적는다', () => {
+  assert.equal(deployedText('2027-01-01T11:15:59Z'), '1월 1일 20:15 배포');
+  assert.equal(deployedText('2027-01-01T15:05:00Z'), '1월 2일 00:05 배포');
 });

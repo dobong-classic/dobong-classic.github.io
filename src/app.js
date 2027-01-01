@@ -1,4 +1,4 @@
-import { byLetter, compareComposers, describe, ERAS, FACETS, facetCounts, FORMS, fromHash, isEmpty, matches, nameComposers, NO_COMPOSER, search, searchText, toHash } from './catalog.js';
+import { byLetter, compareComposers, deployedText, describe, ERAS, FACETS, facetCounts, FORMS, fromHash, isEmpty, matches, nameComposers, NO_COMPOSER, search, searchText, toHash } from './catalog.js';
 import { VirtualList } from './list.js';
 import { Playback } from './playback.js';
 import { Queue } from './queue.js';
@@ -438,6 +438,10 @@ function showStats() {
   const review = songs.filter((s) => s.review).length;
   const day = new Date(data.builtAt).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long', timeZone: 'Asia/Seoul' });
   $('stats').replaceChildren(el('time', { dateTime: data.builtAt, textContent: data.sample ? '표본 시험판' : `${day} 업데이트` }));
+  if (!data.sample) {
+    $('deployed').dateTime = data.builtAt;
+    $('deployed').textContent = deployedText(data.builtAt);
+  }
   $('show-review').hidden = !review;
   $('show-review').textContent = `분류 대기 ${number(review)}곡 보기`;
 }
