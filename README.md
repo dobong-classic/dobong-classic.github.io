@@ -9,6 +9,7 @@
 - [요구 사항](docs/product-requirements.md): 지금 지켜야 하는 것과 넣지 않기로 한 것. 여기 적힌 것은 운영자에게 묻지 않고 바꾸지 않는다.
 - [스펙](docs/spec.md): 요구 사항을 지키는 자세한 동작과 데이터의 형식
 - [퍼블리싱](docs/publishing.md): 매일 아침 새 곡이 올라가는 순서와 올리기 전에 확인할 것
+- [Gemini의 분류 기준을 다듬은 방법](docs/gemini-classification-tuning.md): 새 곡을 분류하는 기준을 시험하고 고친 과정과 그 결과
 
 ## 폴더
 
@@ -18,7 +19,7 @@
 | `data/` | 곡 분류표 `songs.jsonl`, 작곡가 `composers.json` |
 | `scripts/` | 곡 목록 받기, 새 곡 분류, 페이지 빌드, 검사 |
 | `test/` | 자동 테스트 |
-| `docs/` | 요구 사항, 스펙, 퍼블리싱 |
+| `docs/` | 요구 사항, 스펙, 퍼블리싱, 분류 기준을 다듬은 방법 |
 | `.github/workflows/` | 새 곡 분류, 빌드, 배포를 하는 GitHub Actions 워크플로 |
 | `config.json` | 이름, 공개 주소, 검색 엔진 노출 여부, 나라, 목록이 줄었을 때 멈추는 기준, 새 곡을 분류하는 모델 |
 
