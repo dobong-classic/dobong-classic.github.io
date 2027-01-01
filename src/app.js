@@ -1,4 +1,4 @@
-import { byLetter, compareComposers, deployedText, describe, ERAS, FACETS, facetCounts, FORMS, fromHash, isEmpty, matches, nameComposers, NO_COMPOSER, search, searchText, toHash } from './catalog.js';
+import { byLetter, cleanQuery, compareComposers, deployedText, describe, ERAS, FACETS, facetCounts, FORMS, fromHash, isEmpty, matches, nameComposers, NO_COMPOSER, search, searchText, toHash } from './catalog.js';
 import { VirtualList } from './list.js';
 import { Playback } from './playback.js';
 import { Queue } from './queue.js';
@@ -190,21 +190,24 @@ function showListening() {
 
 /** 듣는 묶음과 다른 분류를 보고 있으면 그 분류로 바꿔 들을지 묻는다. 답하지 않아도 듣던 묶음이 이어진다. */
 let stayed = ''; // '그대로 듣기'를 고른 분류. 다른 분류로 가면 다시 묻는다.
+const stayKey = (f) => (f.find ? 'find' : bundle(f)); // 검색어를 마저 적는 동안에는 다시 묻지 않는다.
 function showSwitch() {
   const on = playback.playing || !$('switch').hidden; // 곡이 넘어가는 사이에 깜빡이지 않게 한다.
-  const ask = on && !isEmpty(filter) && !filter.outside && !$('query').value.trim()
-    && bundle(filter) !== bundle(queueFilter) && bundle(filter) !== stayed && playableIds(filter).length > 0;
+  const ask = on && !isEmpty(filter) && !filter.outside
+    && bundle(filter) !== bundle(queueFilter) && stayKey(filter) !== stayed && playableIds(filter).length > 0;
   $('switch').hidden = !ask;
   // '모든 곡'과 '2026년에 추가된 곡'은 이름이 이미 곡이라 ' 분류의 곡들'을 붙이지 않는다.
-  const songsOf = (f) => (/(모든|추가된) 곡$/.test(describe(f, data.composers)) ? '을' : ' 분류의 곡들을');
-  const parts = ask ? ['지금은 ‘', backToListening(), `’${songsOf(queueFilter)} 이어 듣고 있습니다. ‘${describe(filter, data.composers)}’${songsOf(filter)} 들을까요?`] : [];
+  const songsOf = (f, name) => (f.find ? [name, '의 곡들을']
+    : ['‘', name, /(모든|추가된) 곡$/.test(describe(f, data.composers)) ? '’을' : '’ 분류의 곡들을']);
+  const parts = ask ? ['지금은 ', ...songsOf(queueFilter, backToListening()), ' 이어 듣고 있습니다. ', ...songsOf(filter, describe(filter, data.composers)), ' 들을까요?'] : [];
   const text = parts.map((part) => part.textContent ?? part).join('');
   if ($('switch-text').textContent !== text) $('switch-text').replaceChildren(...parts);
 }
 
 // ---------- 고르기 ----------
 
-const playableIds = (f) => songs.filter((s) => matches(s, f)).map((s) => s.id);
+const songsIn = (f) => search((f.outside ? outside : songs).filter((s) => matches(s, f)), f.find ?? '', (s) => s.text);
+const playableIds = (f) => songsIn(f).filter((s) => s.embeddable).map((s) => s.id);
 
 function listen(mode, chosen, startId) {
   const ids = playableIds(chosen);
@@ -338,9 +341,9 @@ function onNavigate() {
   const before = filter;
   filter = fromHash(location.hash, songs);
   if (isEmpty(before) && !isEmpty(filter)) homeScroll = scrollY;
-  $('query').value = '';
-  openFind(false);
-  if (bundle(filter) !== stayed) stayed = '';
+  $('query').value = filter.find ?? '';
+  openFind(Boolean(filter.find));
+  if (stayKey(filter) !== stayed) stayed = '';
   showFilter();
   if (isEmpty(filter)) {
     scrollTo(0, isEmpty(before) ? 0 : homeScroll);
@@ -359,31 +362,34 @@ function openFind(open) {
 }
 
 function closeFind() {
-  const searched = Boolean($('query').value.trim());
   $('query').value = '';
   openFind(false);
-  if (searched) showList();
+  onSearch();
 }
 
-/** 찾기는 늘 전체에서 한다. 어디서 찾기 시작하든 '모든 곡' 페이지로 옮겨 찾는다. */
+/** 검색 결과도 분류의 하나다. 늘 전체에서 찾고, 검색어를 지우면 모든 곡이 나온다. */
 function onSearch() {
-  if (!filter.all && $('query').value.trim()) {
-    if (isEmpty(filter)) homeScroll = scrollY;
-    filter = { all: true };
+  const find = cleanQuery($('query').value);
+  if (find === (filter.find ?? '')) return;
+  const before = filter;
+  filter = find ? { find } : { all: true };
+  if (stayKey(filter) !== stayed) stayed = '';
+  // 글자마다 기록이 쌓이지 않게, 검색하는 동안에는 주소만 바꾼다.
+  if (before.find) history.replaceState(null, '', toHash(filter));
+  else {
+    if (isEmpty(before)) homeScroll = scrollY;
     history.pushState(null, '', toHash(filter));
-    showFilter();
-    scrollTo(0, 0);
-  } else showList();
+  }
+  showFilter();
+  if (!before.find) scrollTo(0, 0);
 }
 
 function showList() {
-  const query = $('query').value;
-  document.body.classList.toggle('searching', Boolean(query.trim()));
-  visible = search((filter.outside ? outside : songs).filter((s) => matches(s, filter)), query, (s) => s.text);
+  visible = songsIn(filter);
   const title = $(isEmpty(filter) ? 'all-title' : 'category-name');
-  title.textContent = query.trim() ? '찾은 곡' : describe(filter, data.composers);
-  for (const id of ['all-actions', 'category-actions']) $(id).hidden = Boolean(query.trim());
-  $('result').textContent = !visible.length ? '맞는 곡이 없습니다. 다른 말로 찾아보세요.'
+  title.textContent = describe(filter, data.composers);
+  $('category-actions').hidden = Boolean(filter.find) && !visible.length;
+  $('result').textContent = !visible.length ? '맞는 곡이 없습니다. 다른 말로 검색해 보세요.'
     : filter.outside ? `${number(visible.length)}곡. 영상 올린 곳에서 다른 사이트 재생을 막아 둔 곡입니다.`
       : `${number(visible.length)}곡. 누르면 그 곡부터 이어 듣습니다.`;
   list.set(visible);
@@ -494,6 +500,8 @@ async function main() {
   history.scrollRestoration = 'manual';
   drawDirectory();
   filter = fromHash(location.hash, songs);
+  $('query').value = filter.find ?? '';
+  openFind(Boolean(filter.find));
   showFilter();
 
   $('agree').onclick = agree;
@@ -514,7 +522,7 @@ async function main() {
   $('switch-shuffle').onclick = () => listen('shuffle', filter);
   $('switch-order').onclick = () => listen('order', filter);
   $('switch-stay').onclick = () => {
-    stayed = bundle(filter);
+    stayed = stayKey(filter);
     showSwitch();
   };
   $('all-share').onclick = share;

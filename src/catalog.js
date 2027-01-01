@@ -18,7 +18,7 @@ export const VALUES = {
   year: (s) => (s.addedAt ? [s.addedAt.slice(0, 4)] : []),
 };
 
-export const isEmpty = (filter) => !filter.all && !filter.review && !filter.outside && FACETS.every((f) => !filter[f]);
+export const isEmpty = (filter) => !filter.all && !filter.find && !filter.review && !filter.outside && FACETS.every((f) => !filter[f]);
 
 export function matches(song, filter, except) {
   if (filter.review && !song.review) return false;
@@ -48,9 +48,13 @@ export function search(songs, query, textOf) {
   return words.length ? songs.filter((s) => words.every((w) => textOf(s).includes(w))) : songs;
 }
 
+/** 검색어의 앞뒤와 사이의 빈칸을 가지런히 한다. */
+export const cleanQuery = (text) => text.trim().replace(/\s+/g, ' ').slice(0, 100);
+
 export function toHash(filter) {
   const p = new URLSearchParams();
   for (const f of FACETS) if (filter[f]) p.set(f, filter[f]);
+  if (filter.find) p.set('find', filter.find);
   if (filter.all) p.set('all', '1');
   if (filter.review) p.set('review', '1');
   if (filter.outside) p.set('outside', '1');
@@ -65,6 +69,8 @@ export function fromHash(hash, songs) {
     const v = p.get(f);
     if (v && songs.some((s) => VALUES[f](s).includes(v))) filter[f] = v;
   }
+  const words = cleanQuery(p.get('find') ?? '');
+  if (words) return { find: words }; // 검색은 늘 전체에서 한다.
   if (p.get('all') === '1') filter.all = true; // 모든 곡 페이지
   if (p.get('review') === '1') filter.review = true;
   if (p.get('outside') === '1') filter.outside = true;
@@ -72,6 +78,7 @@ export function fromHash(hash, songs) {
 }
 
 export function describe(filter, composers) {
+  if (filter.find) return `‘${filter.find}’ 검색 결과`;
   const parts = [
     filter.composer && (filter.composer === NO_COMPOSER ? '전통곡·작자 미상' : composers[filter.composer].name),
     FORMS[filter.form],

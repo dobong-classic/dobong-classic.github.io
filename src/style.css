@@ -198,7 +198,7 @@ footer { padding: 48px 20px calc(48px + env(safe-area-inset-bottom)); display: g
   .switch { margin: 0 20px; border-top: 0; border-bottom: 1px solid var(--thread); }
 }
 @media (max-width: 1099px) {
-  .in-category .directory, .searching .directory { display: none; }
+  .in-category .directory { display: none; }
   .in-category .content { margin-top: 0; }
 }
 

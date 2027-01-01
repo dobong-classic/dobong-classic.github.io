@@ -4,7 +4,7 @@ import { contains, koreanComposer, suggest } from '../scripts/lib/classify.js';
 import { loadData, parseSongs, validateComposers } from '../scripts/lib/data.js';
 import { buildPlaylist, shrinkProblem } from '../scripts/lib/playlist.js';
 import { fetchPlaylist, koreanDate, seconds } from '../scripts/lib/youtube.js';
-import { byLetter, deployedText, facetCounts, fromHash, matches, nameComposers, search, searchText, toHash } from '../src/catalog.js';
+import { byLetter, deployedText, describe, isEmpty, facetCounts, fromHash, matches, nameComposers, search, searchText, toHash } from '../src/catalog.js';
 
 const { dict, errors } = loadData();
 const guess = (title) => suggest('00000000000', title, dict).song;
@@ -171,6 +171,15 @@ test('네 기준으로 고르면 교집합이고, 주소로 같은 묶음이 열
   assert.equal(toHash({ composer: 'mozart' }), '#composer=mozart');
   assert.deepEqual(fromHash(toHash(filter), songs), filter);
   assert.deepEqual(fromHash('#composer=nobody&era=classical', songs), { era: 'classical' });
+});
+
+test('검색 결과도 분류처럼 이름과 주소를 가진다', () => {
+  const filter = fromHash('#find=%20%ED%94%BC%EB%A6%AC%20%20%EB%8F%85%EC%A3%BC&all=1', []);
+  assert.deepEqual(filter, { find: '피리 독주' });
+  assert.equal(isEmpty(filter), false);
+  assert.equal(describe(filter, {}), '‘피리 독주’ 검색 결과');
+  assert.deepEqual(fromHash(toHash({ find: 'R&B #1 100%' }), []), { find: 'R&B #1 100%' });
+  assert.deepEqual(fromHash('#find=%20', []), {});
 });
 
 test('한글, 영문, 악센트 없는 철자로 찾는다', () => {
