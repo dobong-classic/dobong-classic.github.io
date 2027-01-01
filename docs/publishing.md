@@ -90,6 +90,85 @@ sequenceDiagram
 
 GitHub의 예약 실행은 정한 시각보다 늦어지거나 빠질 수 있다. 공개 저장소에서 60일 동안 활동이 없으면 GitHub가 예약 실행을 끈다.
 
+## 왜 이렇게 나눴나
+
+> [!IMPORTANT]
+> **AI Agent가 스스로 판단한 내용은 사람의 확인 없이 공개하지 않는다.**
+> 이 구조를 정한 가장 중요한 기준이다. **운영자가 만든 기준이 아니라, Anthropic이 만든 AI Agent인 클로드 듀엣에 처음부터 들어 있는 제약이다.** 운영자가 설정으로 끌 수 없다.
+
+"AI Agent가 이미 매일 재생목록에 곡을 넣는데, 왜 분류와 배포까지 맡기지 않고 GitHub Actions와 Gemini API를 더 붙였을까?" 이 구조를 처음 보면 드는 의문이다. 답이 위의 기준이다.
+
+- 곡을 재생목록에 **넣는 것**은 추천된 곡을 운영자가 시킨 대로 옮기는 일이다. 듀엣이 판단한 내용이 없다.
+- 곡의 작곡가와 편성을 **정하는 것**은 판단이다. 듀엣이 정하면 공개하기 전에 날마다 사람의 확인을 받아야 한다.
+
+운영자가 바란 것은 아무도 승인하지 않아도 매일 아침 새 곡이 올라가는 것이다. 그래서 분류와 배포를, 운영자가 미리 확인하고 켠 정해진 순서(GitHub Actions)에 맡겼다.
+
+### 제약
+
+**클로드 듀엣은 사람이 지켜보지 않는 예약 실행에서 공개된 곳에 글이나 파일을 올리지 않는다.** 누구나 볼 수 있는 곳에 올리려면 그때마다 운영자의 확인을 받아야 한다. 미리 "앞으로는 묻지 말라"고 정해 두어도 공개된 곳에 올리는 일에는 적용되지 않는다.
+
+이 저장소의 `main`에 push하면 곧바로 홈페이지가 바뀐다. 그래서 듀엣에게는 `main`에 push하는 것이 공개된 곳에 올리는 일이다.
+
+이것은 운영자의 설정으로 풀 수 있는 것이 아니라 듀엣에게 주어진 제약이다. 그래서 피해 갈 방법을 찾지 않고, 지키면서 자동화할 수 있는 구조를 골랐다.
+
+### 기준: 누구의 판단이 공개되는가
+
+재생목록에 곡을 넣어도 결국 홈페이지에 올라간다. 그러니 "결과가 공개되는가"만으로는 나눌 수 없다. 공개되는 내용을 누가 정했는지를 본다.
+
+| 하는 일 | 내용을 정한 쪽 | 그때그때 확인 |
+|---|---|---|
+| 추천된 곡을 재생목록에 추가 | 추천한 사람. 듀엣은 운영자가 시킨 대로 옮긴다 | 필요 없음 |
+| 새 곡의 분류와 배포 | 운영자가 확인하고 켠 GitHub Actions의 정해진 순서. 값은 Gemini가 답하고 코드가 확인한다 | 필요 없음 |
+| 듀엣이 정한 작곡가와 편성을 분류표에 적기 | 듀엣의 판단 | **필요함** |
+| 듀엣이 고친 값을 다른 저장소나 도구를 거쳐 저절로 공개되게 하기 | 듀엣의 판단. 거치는 길만 다르다 | **필요함** |
+
+이 제약이 어디에서 왔는지는 두 가지로 나누어 적는다.
+
+- Anthropic의 공개 문서로 확인한 것: 클로드 듀엣은 중요한 행동을 하기 전에 사람의 승인을 받도록 만들어졌다. 규칙을 정해 두어도 위험이 큰 행동은 승인을 받는다. 문서는 아래 "근거"에 있다.
+- 클로드 듀엣의 답으로 확인한 것: 공개된 곳에 올리는 일이 그런 행동에 들어가고, 운영자의 규칙으로도 승인을 생략할 수 없다. "누구의 판단이 공개되는가"는 듀엣이 이 제약을 이 프로젝트에 맞춰 설명한 말이다(2027년 1월 1일).
+
+### 근거
+
+| 근거 | 내용 | 어디까지 말해 주나 |
+|---|---|---|
+| [Claude Duet 시작하기](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet.md) (Anthropic 도움말) | 중요한 행동을 하기 전에는 무엇을 할지 보여 주고 승인을 기다리도록 만들었다. 규칙을 정해 두어도 위험이 큰 행동은 승인을 받는다 | 승인을 받는 원칙. 공개된 곳에 올리는 일을 따로 적지는 않았다 |
+| [Claude Duet 소개](https://claude.com/resources/articles/claude-duet) (Anthropic) | 공개 글의 예로, 채용 공고를 사용자가 고치고 승인하면 LinkedIn에 올린다고 적었다 | 공개 글은 사람이 승인한 뒤 올린다는 예 |
+| [안전하고 믿을 수 있는 에이전트를 만드는 원칙](https://www.anthropic.com/news/our-framework-for-developing-safe-and-trustworthy-agents) (Anthropic) | 특히 영향이 큰 결정을 하기 전에는 사람이 통제권을 가져야 한다 | 위의 동작이 나온 까닭 |
+| 클로드 듀엣의 답 (2027년 1월 1일) | 예약 실행에서는 공개 저장소에 push할 수 없다. 비공개 저장소를 거쳐 저절로 공개되게 하는 것도 같은 일이라 할 수 없다 | 이 프로젝트에 직접 적용되는 제약 |
+
+앞의 세 문서는 2027년 1월 1일에 확인했다. 도움말에는 예약 작업이 언제나 먼저 묻지는 않는다는 말도 있다. 공개된 곳에 올리는 일은 예약 실행에서 하지 않는다고 똑같이 적힌 공개 문서는 찾지 못했다. 그 부분의 근거는 듀엣의 답이다.
+
+### 견주어 본 방법
+
+운영자가 바란 것은 세 가지다. 매일 아침 아무도 승인하지 않아도 새 곡이 올라가고(O1), 돈이 들지 않고(O5), 제목만 보고 짐작하지 않는다(D1).
+
+| 방법 | 결과 |
+|---|---|
+| 듀엣이 분류하고 `main`에 push | 위의 제약 때문에 예약 실행에서 할 수 없다 |
+| 듀엣이 분류하고 운영자가 매일 승인 | 할 수 있지만 날마다 사람 손이 든다. 승인이 늦으면 새 곡도 늦게 분류된다 |
+| 듀엣이 비공개 저장소에 적고 GitHub Actions가 가져와 배포 | 사람의 확인 없이 공개되는 것은 똑같다. 제약을 돌아가는 것이라 쓰지 않는다 |
+| 스크립트의 규칙으로 제목만 보고 분류 | 제목에 작곡가가 없거나 틀린 영상이 있어 D1을 지킬 수 없다 |
+| GitHub Actions가 유료 AI API로 분류 | 돈이 들어 O5에 어긋난다 |
+| **GitHub Actions가 Gemini API의 무료 한도 안에서 분류** | **고른 방법.** 세 가지를 모두 지킨다 |
+
+### 이 구조에서 사람이 확인하는 것
+
+날마다 곡 하나하나를 승인하는 대신, 무엇을 어떻게 올릴지 정한 코드를 운영자가 한 번 확인하고 켠다. 그 뒤로 도는 것은 AI Agent가 그때그때 내리는 판단이 아니라 정해진 순서다.
+
+- Gemini는 작곡가와 편성의 값만 답한다. 저장소에 쓰거나 배포할 권한이 없다.
+- 그 값은 코드의 확인을 모두 통과해야 분류표에 적힌다. 통과하지 못하면 "작곡가 확인 전"으로 나온다.
+- 화면, 기능, 분류 방법을 바꾸는 push는 지금처럼 운영자에게 먼저 묻는다. (O4)
+
+### 그 대신 떠안은 것
+
+- 부품이 늘었다. Gemini API 키를 관리해야 하고, 무료 한도와 모델이 바뀌면 영향을 받는다.
+- 듀엣과 GitHub Actions가 서로 신호를 주고받지 않으므로 타이머를 세 번 돌린다.
+- 틀린 분류가 사람 눈을 거치지 않고 올라갈 수 있다. 켜기 전에 이미 분류된 곡으로 시험했고, 오답이 5%쯤 나왔다([시험 결과](#시험-결과)). 그래서 클로드 듀엣이 매일 아침 10시쯤 새로 올라간 분류를 확인해 운영자에게 알린다. 틀린 것은 [잘못된 분류를 바로잡는 순서](#잘못된-분류를-바로잡는-순서)로 고친다.
+
+### 언제 다시 볼까
+
+듀엣이 예약 실행에서도 공개된 곳에 올릴 수 있게 되면 이 구조를 다시 본다. 그때는 듀엣이 분류와 push까지 맡고 Gemini API를 빼는 편이 더 단순하다.
+
 ## 잘못된 분류를 바로잡는 순서
 
 ```mermaid
@@ -145,60 +224,6 @@ sequenceDiagram
 ```
 
 [sequencediagram.org에서 크게 보기](https://sequencediagram.org/index.html#initialData=C4S2BsFMAJAzxxursDgt1AhvYDU7A+ndQNQOBj2wGuPSAIy4BdNgPOOA6HdICg9FgheOAMdYDJ1gA5MBQAhgK7AD2AdlwC2AI0gAnNgAcO40AGMQM-sGgAiANWAXOa2ASMcCFi9BKAWmcCUPQG6AOv0AjzYEhe6IBcFwBntgXaHogTebAIqOAazrXQOAGdoAGlpWQUlDhV1DTwrfkAWscBAMcAE8f8g6AAFcLkQRWVVTQBBAEloYoBzSBUExwpAHZboQAGWwGPRjOCAEVzIwtiATV4uABUuMQTkwEGB6EASQcBQrsAfmuhAZGbAADqO6H6e-KiYzQBxMAAJMYr5UAFAhIBhUoB6a86N4u2C6KKNQ+ATkWhxSCkvASgEOa1BoQA6Kxt9q9dh8vj9shxqldrPYnG5PL5oIAJNcAGcuAF3GWBsjmw2PxeMAYLwAG4SUIALjBgAAa6CAAaXABwdgAcawAZDdY1IBE8eBLMAqmuAD3HoIAQCbU4uBgBFx6CAHB7ADU1bBCAFoAHxZRn46DAwAC48zoPjJoANVcAJ02AA5roIAZUcAPZ2cc4gakcSnZNhZTWdRnApYmwA6q9BAAgT8olgBumx2gF1u7oAE0gHCd0ZgOU6mv2jJYgAg66CAQAnADHrYOggBSxwC1M5Hna6YND9mqvYzBUyADTQQAdy4BGQbY8cTUar0GhaY1-UZ8yWaxL5Z7lbdW36dY13tmcxbay7CaTfa24F4vCk0BSqRZgE6h0WAA1XoIAZVtYbEH2uglsABnPQRuAATG2+35YAf2s5b8AFquADbroEAF57ABvR6BABhJitk3dT163UQAaMcAEg7-EABDbABSm6BzUAD07oHwFVuw3N0chqWMyQpKlaXEbJGUAV5rABwa5BAGeawAF0egeCfAYSVmOsPBdTFU0MJIQARmpvODAFQ19xAACa7A30AGUXABKhwAOpdEjUMzBLBLUADTnrTUXjoEAVAnfzUSg80AFtHsi4QIAAsoL7aECN7GMyLdGk6TUvT9MDA1rH2SAhBAfgQBZc1AB2hmhAA76lhoEAKVHABlxthaw1YpGSySyrJZQAZscAGwXABhVigsBC-lbLdF4HOnas2GKTVkugaTA0AEpboAJKLABk+hpOHAVRpOgQBWxYWSrNSORlAAmBprCWgQAGHsAG+XoAACkAX1HoAARhQABKYqYBJKqNSGuBoEAF9GfDQqKxTXKdoJJckXMo6BdstQAdObBKggMAEPG2EgcBAhgQAObsAHAnFRVK6KLpXbAD1RwAcQbYwAGzrGlgsEAD9rAABmqhAAJx9gSLOwiYGKIA)
-
-## 왜 이렇게 나눴나
-
-AI Agent인 클로드 듀엣이 이미 매일 아침 추천곡을 재생목록에 넣는다. 그런데도 분류와 배포는 듀엣이 하지 않고 GitHub Actions가 Gemini API를 불러서 한다. 처음 보면 돌아가는 길처럼 보이지만, 아래의 제약 때문에 이렇게 나눴다.
-
-### 제약
-
-**클로드 듀엣은 사람이 지켜보지 않는 예약 실행에서 공개된 곳에 글이나 파일을 올리지 않는다.** 누구나 볼 수 있는 곳에 올리려면 그때마다 운영자의 확인을 받아야 한다. 미리 "앞으로는 묻지 말라"고 정해 두어도 공개된 곳에 올리는 일에는 적용되지 않는다.
-
-이 저장소의 `main`에 push하면 곧바로 홈페이지가 바뀐다. 그래서 듀엣에게는 `main`에 push하는 것이 공개된 곳에 올리는 일이다.
-
-이것은 운영자의 설정으로 풀 수 있는 것이 아니라 듀엣에게 주어진 제약이다. 그래서 피해 갈 방법을 찾지 않고, 지키면서 자동화할 수 있는 구조를 골랐다.
-
-### 근거
-
-| 근거 | 내용 | 어디까지 말해 주나 |
-|---|---|---|
-| [Claude Duet 시작하기](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet.md) (Anthropic 도움말) | 중요한 행동을 하기 전에는 무엇을 할지 보여 주고 승인을 기다리도록 만들었다. 규칙을 정해 두어도 위험이 큰 행동은 승인을 받는다 | 승인을 받는 원칙. 공개된 곳에 올리는 일을 따로 적지는 않았다 |
-| [Claude Duet 소개](https://claude.com/resources/articles/claude-duet) (Anthropic) | 공개 글의 예로, 채용 공고를 사용자가 고치고 승인하면 LinkedIn에 올린다고 적었다 | 공개 글은 사람이 승인한 뒤 올린다는 예 |
-| [안전하고 믿을 수 있는 에이전트를 만드는 원칙](https://www.anthropic.com/news/our-framework-for-developing-safe-and-trustworthy-agents) (Anthropic) | 특히 영향이 큰 결정을 하기 전에는 사람이 통제권을 가져야 한다 | 위의 동작이 나온 까닭 |
-| 클로드 듀엣의 답 (2027년 1월 1일) | 예약 실행에서는 공개 저장소에 push할 수 없다. 비공개 저장소를 거쳐 저절로 공개되게 하는 것도 같은 일이라 할 수 없다 | 이 프로젝트에 직접 적용되는 제약 |
-
-앞의 세 문서는 2027년 1월 1일에 확인했다. 도움말에는 예약 작업이 언제나 먼저 묻지는 않는다는 말도 있다. 공개된 곳에 올리는 일은 예약 실행에서 하지 않는다고 똑같이 적힌 공개 문서는 찾지 못했다. 그 부분의 근거는 듀엣의 답이다.
-
-### 견주어 본 방법
-
-운영자가 바란 것은 세 가지다. 매일 아침 아무도 승인하지 않아도 새 곡이 올라가고(O1), 돈이 들지 않고(O5), 제목만 보고 짐작하지 않는다(D1).
-
-| 방법 | 결과 |
-|---|---|
-| 듀엣이 분류하고 `main`에 push | 위의 제약 때문에 예약 실행에서 할 수 없다 |
-| 듀엣이 분류하고 운영자가 매일 승인 | 할 수 있지만 날마다 사람 손이 든다. 승인이 늦으면 새 곡도 늦게 분류된다 |
-| 듀엣이 비공개 저장소에 적고 GitHub Actions가 가져와 배포 | 사람의 확인 없이 공개되는 것은 똑같다. 제약을 돌아가는 것이라 쓰지 않는다 |
-| 스크립트의 규칙으로 제목만 보고 분류 | 제목에 작곡가가 없거나 틀린 영상이 있어 D1을 지킬 수 없다 |
-| GitHub Actions가 유료 AI API로 분류 | 돈이 들어 O5에 어긋난다 |
-| **GitHub Actions가 Gemini API의 무료 한도 안에서 분류** | **고른 방법.** 세 가지를 모두 지킨다 |
-
-### 이 구조에서 사람이 확인하는 것
-
-날마다 곡 하나하나를 승인하는 대신, 무엇을 어떻게 올릴지 정한 코드를 운영자가 한 번 확인하고 켠다. 그 뒤로 도는 것은 AI Agent가 그때그때 내리는 판단이 아니라 정해진 순서다.
-
-- Gemini는 작곡가와 편성의 값만 답한다. 저장소에 쓰거나 배포할 권한이 없다.
-- 그 값은 코드의 확인을 모두 통과해야 분류표에 적힌다. 통과하지 못하면 "작곡가 확인 전"으로 나온다.
-- 화면, 기능, 분류 방법을 바꾸는 push는 지금처럼 운영자에게 먼저 묻는다. (O4)
-
-### 그 대신 떠안은 것
-
-- 부품이 늘었다. Gemini API 키를 관리해야 하고, 무료 한도와 모델이 바뀌면 영향을 받는다.
-- 듀엣과 GitHub Actions가 서로 신호를 주고받지 않으므로 타이머를 세 번 돌린다.
-- 틀린 분류가 사람 눈을 거치지 않고 올라갈 수 있다. 켜기 전에 이미 분류된 곡으로 시험했고, 오답이 5%쯤 나왔다([시험 결과](#시험-결과)). 그래서 클로드 듀엣이 매일 아침 10시쯤 새로 올라간 분류를 확인해 운영자에게 알린다. 틀린 것은 [잘못된 분류를 바로잡는 순서](#잘못된-분류를-바로잡는-순서)로 고친다.
-
-### 언제 다시 볼까
-
-듀엣이 예약 실행에서도 공개된 곳에 올릴 수 있게 되면 이 구조를 다시 본다. 그때는 듀엣이 분류와 push까지 맡고 Gemini API를 빼는 편이 더 단순하다.
 
 ## 분류 기준을 다듬은 방법
 
