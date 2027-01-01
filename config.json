@@ -3,5 +3,6 @@
   "address": "https://dobong-classic.github.io",
   "noindex": false,
   "region": "KR",
-  "minKnownRatio": 0.9
+  "minKnownRatio": 0.9,
+  "geminiModel": "gemini-3.5-flash-lite"
 }

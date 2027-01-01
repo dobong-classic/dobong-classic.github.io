@@ -1,5 +1,5 @@
 // 저장소에 두는 데이터(songs.jsonl, composers.json)를 읽고 검사하고 쓴다.
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export const root = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
@@ -12,7 +12,7 @@ export const SAMPLE = root('sample/playlist.sample.json');
 export const FORMS = ['orchestral', 'concerto', 'chamber', 'piano', 'solo', 'opera', 'song', 'korean-song', 'gugak', 'choral', 'crossover'];
 export const ERAS = ['바로크와 그 이전', '고전', '낭만', '근현대'];
 export const INSTRUMENTS = ['piano', 'violin', 'viola', 'cello', 'double-bass', 'flute', 'oboe', 'clarinet', 'bassoon', 'recorder', 'horn', 'trumpet', 'trombone', 'guitar', 'lute', 'harp', 'harpsichord', 'organ', 'accordion', 'percussion', 'gugak', 'voice'];
-const BY = ['rule', 'duet', 'person'];
+const BY = ['rule', 'duet', 'gemini', 'person'];
 const FIELDS = ['id', 'composer', 'form', 'instruments', 'era', 'review', 'hide', 'by'];
 
 export const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
@@ -84,6 +84,11 @@ export function loadData() {
   const errors = validateComposers(dict);
   const parsed = parseSongs(existsSync(SONGS) ? readFileSync(SONGS, 'utf8') : '', dict);
   return { dict, songs: parsed.songs, errors: [...errors, ...parsed.errors] };
+}
+
+/** GitHub Actions의 다음 단계에 값을 넘긴다. 다른 곳에서는 아무것도 하지 않는다. */
+export function setOutput(name, value) {
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);
 }
 
 export function songLine(s) {

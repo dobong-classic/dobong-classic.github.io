@@ -14,6 +14,8 @@
     "suggest": "node --env-file-if-exists=.env.local scripts/suggest.js",
     "draft": "node scripts/draft.js",
     "review": "node scripts/review.js",
+    "classify": "node --env-file-if-exists=.env.local scripts/classify-new.js",
+    "check-live": "node scripts/check-live.js",
     "privacy": "node scripts/privacy-check.js",
     "test": "node --test"
   }

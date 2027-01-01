@@ -1,12 +1,20 @@
-# 곡 목록을 새로 받아 페이지를 만들고 GitHub Pages에 올린다.
-# 중간에 실패하면 올리지 않으므로 앞서 올린 페이지가 그대로 남는다.
+# 새 곡을 분류해 분류표에 적고, 곡 목록을 새로 받아 페이지를 만들어 GitHub Pages에 올린다. 순서는 docs/publishing.md의 그림에 있다.
+# 새 곡, 새로 분류된 곡, 뺄 영상이 있거나 앞 실행이 실패했을 때만 배포한다. push로 시작하면 늘 배포한다.
+# 분류가 실패해도 새 곡이 있으면 페이지는 올린다. 그 곡은 "작곡가 확인 전"으로 나오고 다음에 다시 묻는다.
+# 그 뒤에서 실패하면 올리지 않으므로 앞서 올린 페이지가 그대로 남는다.
 name: 페이지 갱신
 
 on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 1 * * *' # 매일 10:17(한국 시각). 예약은 늦어질 수 있다.
+    # 예약은 늦어질 수 있다. 몇 시의 실행인지는 시계가 아니라 어느 예약이 깨웠는지(github.event.schedule)로 가린다.
+    - cron: '10 9 * * *' # 분류 대기 곡도 다시 묻는다
+      timezone: Asia/Seoul
+    - cron: '20 9 * * *'
+      timezone: Asia/Seoul
+    - cron: '30 9 * * *' # 그사이 삭제되거나 막힌 영상도 찾는다
+      timezone: Asia/Seoul
   workflow_dispatch:
 
 permissions:
@@ -22,13 +30,90 @@ defaults:
     shell: bash
 
 jobs:
+  # 저장소에 쓸 수 있는 것은 이 일뿐이다. push로 시작한 실행에서는 돌지 않는다.
+  # 여기서 한 push는 워크플로를 다시 깨우지 않으므로 아래의 만들기가 이어서 올린다.
+  classify:
+    name: 새 곡 분류
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read # 앞 실행이 실패했는지 본다
+    env:
+      RETRY: ${{ github.event.schedule == '10 9 * * *' || github.event_name == 'workflow_dispatch' }}
+      CHECK_LIVE: ${{ github.event.schedule == '30 9 * * *' || github.event_name == 'workflow_dispatch' }}
+    outputs:
+      commit: ${{ steps.push.outputs.commit }}
+      deploy: ${{ steps.classify.outputs.deploy || steps.live.outputs.deploy || steps.last.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }} # 기다렸다 시작해도 앞 실행이 적은 것까지 받는다
+          fetch-depth: 0 # 올리기 직전에 다시 얹으려면 지난 기록이 필요하다
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: 유튜브에서 곡 목록 받기
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_PLAYLIST_ID: ${{ secrets.YOUTUBE_PLAYLIST_ID }}
+        run: npm run -s fetch
+      - name: 앞 실행이 실패했는지 보기
+        id: last
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: repos/${{ github.repository }}/actions/workflows/publish.yml/runs?branch=${{ github.ref_name }}&status=completed&per_page=1
+        run: |
+          result=$(gh api "$RUNS" --jq '.workflow_runs[0].conclusion // "success"')
+          echo "앞 실행: $result"
+          if [ "$result" = failure ] || [ "$result" = timed_out ]; then echo 'deploy=true' >> "$GITHUB_OUTPUT"; fi
+      - name: 삭제되거나 막힌 영상 찾기
+        id: live
+        if: env.CHECK_LIVE == 'true'
+        run: npm run -s check-live 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Gemini로 새 곡 분류
+        id: classify
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          args=()
+          if [ "$RETRY" = true ]; then args=(--retry); fi
+          npm run -s classify -- "${args[@]}" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 형식 검사와 자동 테스트
+        run: npm run -s check && npm test
+      - name: 분류표에 적기
+        id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git add data/songs.jsonl data/composers.json
+          git diff --cached --quiet && exit 0
+          git config user.name dobong-classic
+          git config user.email 376192565+dobong-classic@users.noreply.github.com
+          git commit -q -m "새 곡과 분류 대기 곡 분류 $(git diff --cached --numstat data/songs.jsonl | cut -f1)줄"
+          gh auth setup-git
+          # 그사이 다른 push가 있었으면 최신 내용 위에 다시 얹는다. 강제로 올리지 않는다.
+          git pull -q --rebase origin "$BRANCH"
+          npm run -s check
+          git push -q origin "HEAD:$BRANCH"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
   build:
     name: 만들기
+    needs: classify
+    # 분류하는 일이 도중에 실패했으면 새 곡이 있었는지 알 수 없으므로 배포한다.
+    if: ${{ !cancelled() && (github.event_name == 'push' || needs.classify.result == 'failure' || needs.classify.outputs.deploy == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ needs.classify.outputs.commit || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
@@ -54,6 +139,7 @@ jobs:
   deploy:
     name: 올리기
     needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

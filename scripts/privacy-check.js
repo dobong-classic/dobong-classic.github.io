@@ -13,6 +13,7 @@ if (!words.length) fail('.private-words.txt에 찾을 말이 없다');
 
 const PATTERNS = [
   ['API 키', /AIza[\w-]{30,}/],
+  ['Gemini API 키', /\bAQ\.[\w-]{20,}/],
   ['메일 주소', /[\w.+-]+@(?!users\.noreply\.github\.com)[\w-]+\.[a-z]{2,}/i],
   ['재생목록 ID', /\bPL[\w-]{16,}\b/],
 ];

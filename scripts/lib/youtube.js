@@ -38,6 +38,65 @@ export async function fetchVideos(ids, key, fetchFn = fetch) {
   return videos;
 }
 
+const clip = (text, max) => (text ?? '').normalize('NFC').slice(0, max);
+
+/** 분류의 근거로 쓸 설명과 댓글을 받는다. 어디에도 저장하지 않는다. 댓글을 쓴 사람의 이름은 받지 않는다. */
+export async function fetchDetails(ids, key, fetchFn = fetch) {
+  const details = new Map();
+  for (let i = 0; i < ids.length; i += 50) {
+    const page = await call('videos', {
+      part: 'snippet,contentDetails,status',
+      fields: 'items(id,snippet(title,channelTitle,description),contentDetails(duration),status(privacyStatus))',
+      id: ids.slice(i, i + 50).join(','),
+      maxResults: '50',
+    }, key, fetchFn);
+    for (const v of page.items ?? []) {
+      details.set(v.id, {
+        id: v.id,
+        title: clip(v.snippet.title, 300),
+        channel: clip(v.snippet.channelTitle, 100),
+        description: clip(v.snippet.description, 5000),
+        comments: [],
+        sec: seconds(v.contentDetails?.duration),
+        public: v.status?.privacyStatus === 'public',
+      });
+    }
+  }
+  return details;
+}
+
+/** 댓글 가운데 위의 20개. 댓글을 막아 둔 영상이면 빈 배열이다. */
+export async function fetchComments(id, key, fetchFn = fetch) {
+  try {
+    const page = await call('commentThreads', {
+      part: 'snippet',
+      fields: 'items(snippet(topLevelComment(snippet(textDisplay))))',
+      videoId: id,
+      order: 'relevance',
+      textFormat: 'plainText',
+      maxResults: '20',
+    }, key, fetchFn);
+    return (page.items ?? []).map((t) => clip(t.snippet.topLevelComment.snippet.textDisplay, 400));
+  } catch (e) {
+    if (/commentsDisabled|videoNotFound/.test(e.message)) return [];
+    throw e;
+  }
+}
+
+/** 같은 곡의 다른 영상들의 제목과 설명 첫머리. 한 번에 하루 한도 10,000 가운데 100을 쓴다. 실패하면 빈 배열이다. */
+export async function searchTexts(query, id, key, fetchFn = fetch) {
+  try {
+    const page = await call('search', {
+      part: 'snippet', type: 'video', maxResults: '25', q: query.slice(0, 100),
+      fields: 'items(id/videoId,snippet(title,description))',
+    }, key, fetchFn);
+    const plain = (t) => clip(t, 300).replace(/&(amp|quot|#39);/g, (_, x) => ({ amp: '&', quot: '"', '#39': "'" })[x]);
+    return (page.items ?? []).filter((x) => x.id?.videoId !== id).map((x) => `${plain(x.snippet.title)} ${plain(x.snippet.description)}`);
+  } catch {
+    return [];
+  }
+}
+
 export async function fetchPlaylist({ key, playlistId, region = 'KR', fetchFn = fetch }) {
   const entries = new Map(); // 같은 영상이 두 번 들어 있으면 먼저 나온 것만 쓴다.
   let pageToken;
