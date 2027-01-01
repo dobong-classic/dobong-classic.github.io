@@ -1,6 +1,6 @@
 # 퍼블리싱
 
-매일 아침 새 추천곡이 홈페이지에 올라가기까지의 순서다.
+매일 아침 새 추천곡이 홈페이지에 올라가기까지의 정상적인 프로세스의 순서다.
 
 ```mermaid
 sequenceDiagram
@@ -22,6 +22,7 @@ sequenceDiagram
     D->>Y: 재생목록에 추가
   end
   deactivate D
+  Note over K,H: 여기까지 듀엣, 여기부터 GitHub Actions
   Note over A: 타이머: 매일 9시 10분, 20분, 30분
   activate A
   A->>Y: 전체 곡 목록 요청
@@ -76,7 +77,7 @@ sequenceDiagram
   deactivate A
 ```
 
-[sequencediagram.org에서 크게 보기](https://sequencediagram.org/index.html#initialData=C4S2BsFMAJBPOwfceoEVHAWc9QEwPUIc1gXceoCTXAM5Z0AHJwBdHpAaMcB92wABrAGOsBk6kgKAEMBXYAewDsOAtgCNIAJxYAHNqNABjEFN7BoAIgDVgFzmNgEjHAhYvRAF02AWmcCUPQG6AOr0AjzYEhe6IBcFwBntgXaHogTeakgGs6V0NgGdoAGlJaTkFNiVVNQBBAEloGIBzSCVLXgdAHQ7AHZboQAGWwGPR3wDoABFQmRB5RWV1AE1uDgAVDhF0u0dXD29oQBrxwF2BwEquwF0O4sC6ivCa6IBxMAAJVsTZUD5-dIBhOIB6DdKxxMmqiKj1GcgBEF4QRIAFOPS4pTE2FZA1u7irc8vr6ABmAB0AFZoAAxcABAAWAFoADJgSAHACyR2qkVqajmwEWQmgokgEm46Sw0EAIb2ADU7ADorBxmaJOmOxuOgtzYKXWVg6zjcni8BGIJAO8xYLF43GAMG4ADcxGUAFzQQADCzhABxdCoQ0AAnIAdoegwLJ7DeUrYErKLFKMIAfEEFehMtBACmzgByZwA4LdBAIBjgEGBvCACPHAClNJGggFU1wAe44bQMbTSEgjCraUFc6PZ6WAATSCvCMmmAhbgSZSYZ24aA+wAi49BADKt5qtdQVAxGFAdtBYqRTqfTRqzZrFpulspiCuVargiB10AAjAAGMkAGmgACYp7P-lPwyBIzAYiwYtWFYAQCaM2GgI2ggBSxwC1M6v19AJnVY5b+9BADgTg1ngA46nCzgbQWiAUqboIAb0cAAN62wzNdOwmbd7wVSkqQoQAx0b9DBD0APhn6BYXNlFHScyUQStIJmaCKWgQAAZvoe1AAqGwABccPc9L07OkZjvB9KRI+hsBAjtTTpFt0LzJDcEADIbySI0jsF9MtK3Abhc2wQAJzsAE6boAACkwUlAB4uwAACYASi3HdoEAEkHAFCuwAfmugQBkZsAADrTwvUCrxvJiFSM2dLI4zNTQmbtJRlURoGRBVABZuwAZjugQAdVesaBAAlRshABxBwAZzugQAONcAHNndMtPyk1nJzzIsstABeewAWhugQBE8awWhAAEx6BAA7lwBGQbLQAebsAGXG6NNVFkQc6BAFem0zAB-awAHGtcsCWtSh9ABV57J7VDQFgxDQANVcDQBurpmwAXLuE1irCU+SGugQAChq1XVsIoeTdUanSePwwjoEABprjMAH07hNg6BAEAJwAW0ZZDh-ChZteFbDC9oBKdcNS+YFRIQAIOqoOhi0Q0lj1o2zO2FeZ2ph4YBqvYVIIfQAP2sAGoG8EAAnHABylwAYPpi6BAFqBx9AAwW3qhMASc7ABj1pNoFQr6fr41TZztYS3SwWdABC+pNfVpqxAD1R6BAAYewAb5doaBABOhwAKZcACNWJOGwiqQqwBLVcADTnAAOa6BAACanGQugQASlugAVoEAGT7snYcBlCN6BAFbF4ygdtC3SElqXlMAX1HxzJHT4dNDGrWB6BAAzx6BABfRrwA2mtGEbt5RI6jwAeztFcUvNlMPAB9lwAUPq8QBHoegQARMcCqwWNErBqJUErZdDaBdxUQAecftKltWbcB-BgGPA0AKVGms86Bex8h9Fftehhhm3WrE2pVVUO3VpbZzvu+gQAObsfaBABwewAamozntvOgMPReiqhAAbOj2SDurHiPtfHWB4ni0yDjcgA)
+[sequencediagram.org에서 크게 보기](https://sequencediagram.org/index.html#initialData=C4S2BsFMAJBPOwfceoEVHAWc9QEwPUIc1gXceoCTXAM5Z0AHJwBdHpAaMcB92wABrAGOsBk6kgKAEMBXYAewDsOAtgCNIAJxYAHNqNABjEFN7BoAIgDVgFzmNgEjHAhYvRAF02AWmcCUPQG6AOr0AjzYEhe6IBcFwBntgXaHogTeakgGs6V0NgGdoAGlJaTkFNiVVNQBBAEloGIBzSCVLXgdAHQ7AHZboQAGWwGPR3wDoABFQmRB5RWV1AE1uDgAVDhF0u0dXD29oQBrxwF2BwEquwF0O4sC6ivCa6IBxMAAJVsTZUD5-dIBhOIB6DdKxxMmqiKj1GcgBEF4QRIAFOPS4pTE2FZA1u7irc8vr6ABmAB0AFZoAAxcABAAWAFoADJgSAHACyR2qkVqajmwEWQmgokgEm46Sw0EAIb2ADU7ADorBxmaJOmOxuOgtzYKXWVg6zjcni8BGIJAO8xYLF43GAMG4ADcxGUAFzQQADCzhABxdCoQ0AAnIAdoegwLJ7DeUrYErKLFKMIAfEEFehMtBACmzgByZwA4LdBAIBjgEGBvCACPHAClNJGggFU1wAe44bQMbTSEgjCraUFc6PZ6WAATSCvCMmmAhbgSZSYZ24aA+wAi49BADKt5qtdQVAxGFAdtBYqRTqfTRqzZoAvF3ADejTEDhQANNB+4AA3sADIvQJlLGJvNY90XiyUy0SJBXKtVwRA66AARgADGSRwAmI8j-5H8MgSMwGIsGLVhWAEAmjNhoCNoIAUscAtTPX2-QBMdSxpaMQKoAOBODCOgAcdTgI4DNAtCAKVNo5jm2GY3p2EyPqBCqUlSFCAGOjfoYO+gB8M-QLC5sou6HmSiCVjhMx4RS0CAADN9D2oAFQ2AALj76-v+nZ0jMIFgeSrEcdg6EdqadItlReakbggAZDeJ7H0NgvplpW4DcLm2CABOdgAnTdAAAUmCkoAPF2AAATACUD5PtAgAkg4AoV2AD810CAMjNgAAdd+f4YQBQGiQqrkjj50mZqaExiqa0qysiCqACzdgAzHdAgA6q9Y0CABKjZCADiDgAzndAgAca4AObMOZaCVJiOoVed5ZaAC89gAtDdAgCJ41gtCAAJj0CAB3LgCMg2WgA83YAMuOCaaqLIsF0CAK9NHmAD+1gAONRFmFjeVYmACrz2T2qGgLBiGgAaq4GgDdXXtgAuXWpHFWKZRlDdAgAFDVqup0RQRm6sN9nyUxLHQIADTVuYAPp3iQR0CAIATgAtoyyHD+FCza8K21EPQCR4MeV8wKiQgAQdVQdDFiRpKfgJAWdsK8yTXjwxLQBwo4WJgAftYANQN4IABOOADlLgAwfXl0CALUD4GABgt82qYAk52ADHrSbQBRMNw4pFkjna4lulgI6ACF9Sa+vzViAHqj0CAAw9gA3y7Q0CACdDgAUy4AEavaatLFUl1gCWq4AGnOAAc10CAAE1dNpdAgAlLdAArQIAMn3ZOw4DKC70CAK2Lbko7aXukNrOtmYAvqP7mS9mE6aVNWqj0CABnj0CAC+jXgBrtFNEwHyjZzngA9nUusWrtAGeAD7LgAofV4gCPQ9AgAiY8lViUup2B8SobX66G0DPiogA84-aVLas24D+DAeeBoAUqMjTFK6ymJxv2vQwx7fbVjXUqqrPbqusS9Ps-QIAHN3gdAgA4PYANTVV6va4Z+ruVUIADZ1RyQAM02x9qM6weS8k0wpzvEAA)
 
 그림을 고치면 이 링크도 새로 만들어 함께 바꾼다. 링크 안에 그림의 내용이 들어 있다.
 
@@ -123,7 +124,7 @@ GitHub의 예약 실행은 정한 시각보다 늦어지거나 빠질 수 있다
 
 ### 이 제약이 없었다면
 
-구조는 훨씬 단순했을 것이다. 바로 다음 장인 ["잘못된 분류를 바로잡는 순서"](#잘못된-분류를-바로잡는-순서)의 그림에서 "공개된 곳에 올리기 전에 사람이 확인하는 단계"만 뺀 모양이면 됐다.
+구조는 훨씬 단순했을 것이다. 바로 다음 장인 ["잘못된 분류를 바로잡는 프로세스의 순서"](#잘못된-분류를-바로잡는-프로세스의-순서)의 그림에서 "공개된 곳에 올리기 전에 사람이 확인하는 단계"만 뺀 모양이면 됐다.
 
 듀엣이 영상의 설명과 댓글을 보고 분류해서 바로 push하고, GitHub Actions는 그 push를 받아 배포만 하면 된다. Gemini API도, 새 곡을 찾으려고 10분 간격으로 세 번 도는 타이머도 필요 없었을 것이다.
 
@@ -152,7 +153,7 @@ GitHub의 예약 실행은 정한 시각보다 늦어지거나 빠질 수 있다
 
 - 부품이 늘었다. Gemini API 키를 관리해야 하고, 무료 한도와 모델이 바뀌면 영향을 받는다.
 - 듀엣과 GitHub Actions가 서로 신호를 주고받지 않으므로 타이머를 세 번 돌린다.
-- 틀린 분류가 사람 눈을 거치지 않고 올라갈 수 있다. 켜기 전에 이미 분류된 곡으로 시험했고, 오답이 5%쯤 나왔다([시험 결과](#시험-결과)). 그래서 클로드 듀엣이 매일 아침 10시쯤 새로 올라간 분류를 확인해 운영자에게 알린다. 틀린 것은 ["잘못된 분류를 바로잡는 순서"](#잘못된-분류를-바로잡는-순서) 장의 순서대로 고친다.
+- 틀린 분류가 사람 눈을 거치지 않고 올라갈 수 있다. 켜기 전에 이미 분류된 곡으로 시험했고, 오답이 5%쯤 나왔다([시험 결과](#시험-결과)). 그래서 클로드 듀엣이 매일 아침 10시쯤 새로 올라간 분류를 확인해 운영자에게 알린다. 틀린 것은 ["잘못된 분류를 바로잡는 프로세스의 순서"](#잘못된-분류를-바로잡는-프로세스의-순서) 장의 순서대로 고친다.
 
 ### 언제 다시 볼까
 
@@ -174,7 +175,7 @@ GitHub의 예약 실행은 정한 시각보다 늦어지거나 빠질 수 있다
 
 앞의 세 문서는 2027년 1월 1일에 확인했다. 도움말에는 예약 작업이 언제나 먼저 묻지는 않는다는 말도 있다. 공개된 곳에 올리는 일은 예약 실행에서 하지 않는다고 똑같이 적힌 공개 문서는 찾지 못했다. 그 부분의 근거는 듀엣의 답이다.
 
-## 잘못된 분류를 바로잡는 순서
+## 잘못된 분류를 바로잡는 프로세스의 순서
 
 ```mermaid
 sequenceDiagram
@@ -234,7 +235,11 @@ sequenceDiagram
 
 ## 분류 기준을 다듬은 방법
 
-새 곡의 분류는 무료 한도 안에서 쓸 수 있는 작은 모델(Gemini 3.5 Flash-Lite)이 한다. 이런 모델은 한 번 시켜서는 바라는 대로 답하지 않는 곡이 나온다. 그래서 답을 아는 곡으로 시험하고, 틀린 까닭을 찾아 지시를 고치고, 안 써 본 곡으로 다시 시험하는 일을 되풀이했다.
+**Anthropic이 클로드 듀엣에 넣어 둔 제약 때문에, 매일 아침의 분류를 듀엣에게 자동으로 맡길 수 없었다. 그래서 GitHub Actions에서 Gemini를 불러 분류할 수밖에 없었다.** 이 제약은 앞의 ["왜 듀엣과 GitHub Actions가 일을 나눠 맡나"](#왜-듀엣과-github-actions가-일을-나눠-맡나) 장에 적었다.
+
+이렇게 하면 Gemini가 틀리게 분류한 곡도 사람의 확인 없이 바로 공개된다. 게다가 여기서 쓰는 것은 무료 한도 안에서 쓸 수 있는 작은 모델(Gemini 3.5 Flash-Lite)이라, 한 번 시켜서는 바라는 대로 답하지 않는 곡이 나온다. 그래서 매일의 실행을 켜기 전에 분류 기준부터 다듬어야 했다. 이 장은 그 방법을 적은 것이다.
+
+답을 아는 곡으로 시험하고, 틀린 까닭을 찾아 지시를 고치고, 안 써 본 곡으로 다시 시험하는 일을 되풀이했다.
 
 ### 이 과정을 부르는 이름
 
