@@ -195,7 +195,9 @@ function showSwitch() {
   const ask = on && !isEmpty(filter) && !filter.outside && !$('query').value.trim()
     && bundle(filter) !== bundle(queueFilter) && bundle(filter) !== stayed && playableIds(filter).length > 0;
   $('switch').hidden = !ask;
-  const parts = ask ? ['지금은 ‘', backToListening(), `’에서 이어 듣고 있습니다. ‘${describe(filter, data.composers)}’에서 들을까요?`] : [];
+  // '모든 곡'과 '2026년에 추가된 곡'은 이름이 이미 곡이라 ' 분류의 곡들'을 붙이지 않는다.
+  const songsOf = (f) => (/(모든|추가된) 곡$/.test(describe(f, data.composers)) ? '을' : ' 분류의 곡들을');
+  const parts = ask ? ['지금은 ‘', backToListening(), `’${songsOf(queueFilter)} 이어 듣고 있습니다. ‘${describe(filter, data.composers)}’${songsOf(filter)} 들을까요?`] : [];
   const text = parts.map((part) => part.textContent ?? part).join('');
   if ($('switch-text').textContent !== text) $('switch-text').replaceChildren(...parts);
 }
