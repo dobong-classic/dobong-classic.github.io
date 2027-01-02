@@ -151,6 +151,7 @@ function showNow() {
   $('play').classList.toggle('playing', playback.playing);
   if (song) {
     $('now-title').textContent = song.title;
+    $('now-added').textContent = song.addedAt ? addedText(song.addedAt) : '';
     if (consented() && playback.started) save('queue', { ...queue.save(), filter: queueFilter });
   }
   if (playback.started) earlier = null;
