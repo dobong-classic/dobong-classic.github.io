@@ -4,7 +4,7 @@ import { contains, koreanComposer, suggest } from '../scripts/lib/classify.js';
 import { loadData, parseSongs, validateComposers } from '../scripts/lib/data.js';
 import { buildPlaylist, shrinkProblem } from '../scripts/lib/playlist.js';
 import { fetchPlaylist, koreanDate, seconds } from '../scripts/lib/youtube.js';
-import { addedText, byLetter, deployedText, describe, isEmpty, facetCounts, fromHash, lastAdded, matches, nameComposers, search, searchText, toHash, updatedText } from '../src/catalog.js';
+import { addedText, byLetter, composerCounts, deployedText, describe, isEmpty, facetCounts, fromHash, lastAdded, matches, nameComposers, search, searchText, toHash, updatedText } from '../src/catalog.js';
 
 const { dict, errors } = loadData();
 const guess = (title) => suggest('00000000000', title, dict).song;
@@ -171,6 +171,22 @@ test('네 기준으로 고르면 교집합이고, 주소로 같은 묶음이 열
   assert.equal(toHash({ composer: 'mozart' }), '#composer=mozart');
   assert.deepEqual(fromHash(toHash(filter), songs), filter);
   assert.deepEqual(fromHash('#composer=nobody&era=classical', songs), { era: 'classical' });
+});
+
+test('시대를 작곡가로 나눌 때 그 시대의 작곡가만 센다', () => {
+  const [baroque, romantic, modern] = ['바로크와 그 이전', '낭만', '근현대'];
+  const composers = { bach: { era: baroque }, gounod: { era: romantic }, faure: { era: romantic } };
+  const songs = [
+    { composer: ['bach'], era: [baroque] },
+    { composer: ['bach', 'gounod'], era: [baroque, romantic] },
+    { composer: ['faure'], era: [modern] }, // 곡에만 시대를 따로 적었다.
+  ];
+  const ids = (filter) => Object.fromEntries(composerCounts(songs, filter, composers));
+  assert.deepEqual(ids({ era: 'romantic' }), { gounod: 1 });
+  assert.deepEqual(ids({ era: 'baroque' }), { bach: 2 });
+  assert.deepEqual(ids({ era: 'modern' }), { faure: 1 });
+  assert.deepEqual(ids({ year: undefined }), { bach: 2, gounod: 1, faure: 1 });
+  assert.equal(songs.filter((s) => matches(s, { composer: 'bach', era: 'romantic' })).length, 1); // 이미 보낸 링크는 그대로 열린다.
 });
 
 test('검색 결과도 분류처럼 이름과 주소를 가진다', () => {

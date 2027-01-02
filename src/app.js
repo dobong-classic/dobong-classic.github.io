@@ -1,4 +1,4 @@
-import { addedText, byLetter, cleanQuery, compareComposers, deployedText, describe, ERAS, FACETS, facetCounts, FORMS, fromHash, isEmpty, lastAdded, matches, nameComposers, NO_COMPOSER, search, searchText, toHash, updatedText } from './catalog.js';
+import { addedText, byLetter, cleanQuery, compareComposers, composerCounts, deployedText, describe, ERAS, FACETS, facetCounts, FORMS, fromHash, isEmpty, lastAdded, matches, nameComposers, NO_COMPOSER, search, searchText, toHash, updatedText } from './catalog.js';
 import { isCut, showFullTitles } from './full-title.js';
 import { inView, toCenter, VirtualList } from './list.js';
 import { Playback } from './playback.js';
@@ -388,7 +388,8 @@ function drawDirectory() {
 function drawSubfolders(open = false) {
   const chosen = FACETS.filter((f) => filter[f]);
   const facet = filter.composer ? 'form' : 'composer';
-  const counts = chosen.length === 1 ? facetCounts(songs, filter, facet) : new Map();
+  const counts = chosen.length !== 1 ? new Map()
+    : facet === 'form' ? facetCounts(songs, filter, facet) : composerCounts(songs, filter, data.composers);
   const everyValue = mainValues(facet, counts, Infinity);
   const values = open ? everyValue : mainValues(facet, counts, TOP_SUBFOLDERS);
   $('subfolders').hidden = everyValue.length < 2;

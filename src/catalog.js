@@ -35,6 +35,23 @@ export function facetCounts(songs, filter, facet) {
   return counts;
 }
 
+/**
+ * 고른 분류를 작곡가로 나눈 곡 수. 시대를 골랐으면 그 시대의 작곡가만 센다.
+ * 바흐의 선율에 구노가 쓴 곡은 낭만에도 들지만, 낭만의 작곡가에 바흐가 나오면 안 된다.
+ * 곡에만 시대를 따로 적었으면 그 곡의 작곡가를 그대로 센다.
+ */
+export function composerCounts(songs, filter, composers) {
+  const ofEra = (id) => composers[id]?.era === ERAS[filter.era];
+  const counts = new Map();
+  for (const s of songs) {
+    if (!matches(s, filter, 'composer')) continue;
+    const ids = VALUES.composer(s);
+    const own = filter.era && ids.some(ofEra) ? ids.filter(ofEra) : ids;
+    for (const id of own) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  return counts;
+}
+
 /** 대소문자와 악센트를 무시한다. "Dvořák"을 "dvorak"으로도 찾는다. */
 export const fold = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase();
 

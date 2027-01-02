@@ -39,8 +39,8 @@ export function buildPlaylist(source, songs, dict) {
       review: count((s) => s.review),
     },
     composers: Object.fromEntries([...used].map((id) => {
-      const { ko, en, aliases } = composers.get(id);
-      return [id, { ko, en, aliases }];
+      const { ko, en, era, aliases } = composers.get(id);
+      return [id, { ko, en, era, aliases }];
     })),
     songs: merged,
   };
