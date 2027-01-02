@@ -1,4 +1,4 @@
-import { byLetter, cleanQuery, compareComposers, deployedText, describe, ERAS, FACETS, facetCounts, FORMS, fromHash, isEmpty, matches, nameComposers, NO_COMPOSER, search, searchText, toHash } from './catalog.js';
+import { addedText, byLetter, cleanQuery, compareComposers, deployedText, describe, ERAS, FACETS, facetCounts, FORMS, fromHash, isEmpty, lastAdded, matches, nameComposers, NO_COMPOSER, search, searchText, toHash, updatedText } from './catalog.js';
 import { VirtualList } from './list.js';
 import { Playback } from './playback.js';
 import { Queue } from './queue.js';
@@ -404,12 +404,14 @@ function markCurrent(row, song) {
 }
 
 function renderRow(song) {
+  // 편성을 골라 보고 있으면 곡마다 같은 말이 되풀이되므로 적지 않는다.
+  const form = (!filter.form && FORMS[song.form]) || '';
+  const added = song.addedAt ? el('span', { className: 'row-added', textContent: addedText(song.addedAt) }) : '';
   const text = [
     el('span', { className: `row-composer${song.composer?.length ? '' : ' pending'}`, textContent: composerNames(song) }),
     el('span', { className: 'row-work' },
       el('span', { className: 'row-title', textContent: song.title }),
-      // 편성을 골라 보고 있으면 곡마다 같은 말이 되풀이되므로 적지 않는다.
-      filter.form ? '' : el('span', { className: 'row-meta', textContent: FORMS[song.form] ?? '' })),
+      el('span', { className: 'row-meta' }, form, form && added ? ' · ' : '', added)),
   ];
   const row = el('div', { className: 'row' });
   row.setAttribute('role', 'listitem');
@@ -442,9 +444,11 @@ async function share() {
 
 function showStats() {
   const review = songs.filter((s) => s.review).length;
-  const day = new Date(data.builtAt).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long', timeZone: 'Asia/Seoul' });
-  $('stats').replaceChildren(el('time', { dateTime: data.builtAt, textContent: data.sample ? '표본 시험판' : `${day} 업데이트` }));
-  if (!data.sample) {
+  if (data.sample) {
+    $('stats').textContent = '표본 시험판';
+  } else {
+    const day = lastAdded(data.songs);
+    $('stats').replaceChildren(el('time', { dateTime: day, textContent: updatedText(day) }));
     $('deployed').dateTime = data.builtAt;
     $('deployed').textContent = deployedText(data.builtAt);
   }

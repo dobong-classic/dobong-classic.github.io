@@ -154,6 +154,7 @@ body:not(.in-category) .shuffle-all { order: -1; } /* 대문에서는 단추가 
 .row-work { grid-area: work; min-width: 0; }
 .row-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; line-height: 1.5; }
 .row-meta { display: block; color: var(--shade); font-size: .88rem; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-added { font-size: .72rem; }
 .row.current::before { content: ""; position: absolute; left: -14px; top: 1.3rem; bottom: 1.3rem; width: 3px; background: var(--wine); }
 .row.current .row-title { color: var(--wine); }
 .row > a { flex: none; width: 6em; padding-left: 12px; display: grid; place-items: center; text-align: center; font-size: .9rem; line-height: 1.4; }

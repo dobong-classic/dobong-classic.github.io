@@ -123,8 +123,23 @@ export function byLetter(ids, composers) {
   return [...groups];
 }
 
-/** 페이지 맨 아래에 적는 배포 시각. 어느 나라에서 보아도 한국 시각이다. 예: 1월 1일 20:15 배포 */
+/** 마지막 곡이 재생목록에 추가된 날(한국 날짜). 예: 2027-01-01 */
+export const lastAdded = (songs) => songs.reduce((last, s) => (s.addedAt > last ? s.addedAt : last), '');
+
+/** 대문에 적는 업데이트 날짜. 예: 1월 1일 금요일 업데이트 */
+export function updatedText(date) {
+  // 이미 한국 날짜라서, 보는 곳의 시간대에 따라 하루가 밀리지 않게 UTC로 읽고 쓴다.
+  return `${new Date(date).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long', timeZone: 'UTC' })} 업데이트`;
+}
+
+/** 곡마다 적는, 재생목록에 추가된 날. 예: 2027년 1월 1일 */
+export function addedText(date) {
+  const [year, month, day] = date.split('-').map(Number);
+  return `${year}년 ${month}월 ${day}일`;
+}
+
+/** 페이지 맨 아래에 적는 배포 시각. 어느 나라에서 보아도 한국 시각이다. 예: (1월 1일 20:15 배포) */
 export function deployedText(iso) {
   const options = { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Seoul' };
-  return `${new Date(iso).toLocaleString('ko-KR', options)} 배포`;
+  return `(${new Date(iso).toLocaleString('ko-KR', options)} 배포)`;
 }

@@ -4,7 +4,7 @@ import { contains, koreanComposer, suggest } from '../scripts/lib/classify.js';
 import { loadData, parseSongs, validateComposers } from '../scripts/lib/data.js';
 import { buildPlaylist, shrinkProblem } from '../scripts/lib/playlist.js';
 import { fetchPlaylist, koreanDate, seconds } from '../scripts/lib/youtube.js';
-import { byLetter, deployedText, describe, isEmpty, facetCounts, fromHash, matches, nameComposers, search, searchText, toHash } from '../src/catalog.js';
+import { addedText, byLetter, deployedText, describe, isEmpty, facetCounts, fromHash, lastAdded, matches, nameComposers, search, searchText, toHash, updatedText } from '../src/catalog.js';
 
 const { dict, errors } = loadData();
 const guess = (title) => suggest('00000000000', title, dict).song;
@@ -208,7 +208,17 @@ test('페이지에서 빼기로 한 영상은 목록에 넣지 않는다', () =>
   assert.equal(playlist.counts.hidden, 1);
 });
 
+test('대문의 업데이트 날짜는 마지막 곡이 추가된 날이다', () => {
+  const songs = [{ addedAt: '2026-12-31' }, { addedAt: '2027-01-01' }, { addedAt: null }, { addedAt: '2019-05-02' }];
+  assert.equal(lastAdded(songs), '2027-01-01');
+  assert.equal(updatedText('2027-01-01'), '1월 1일 금요일 업데이트');
+});
+
+test('곡마다 재생목록에 추가된 날을 적는다', () => {
+  assert.equal(addedText('2019-05-02'), '2019년 5월 2일');
+});
+
 test('배포 시각은 한국 시각으로, 24시간제로 적는다', () => {
-  assert.equal(deployedText('2027-01-01T11:15:59Z'), '1월 1일 20:15 배포');
-  assert.equal(deployedText('2027-01-01T15:05:00Z'), '1월 2일 00:05 배포');
+  assert.equal(deployedText('2027-01-01T11:15:59Z'), '(1월 1일 20:15 배포)');
+  assert.equal(deployedText('2027-01-01T15:05:00Z'), '(1월 2일 00:05 배포)');
 });
