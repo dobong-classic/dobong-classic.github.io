@@ -1,6 +1,22 @@
 # 퍼블리싱
 
-매일 아침 새 추천곡이 홈페이지에 올라가기까지의 정상적인 프로세스를 그린 시퀀스 다이어그램이다.
+매일 아침 새 추천곡이 홈페이지에 올라가기까지의 정상적인 프로세스를 두 그림으로 나타냈다.
+
+## 데이터 흐름도(DFD)
+
+데이터가 어디에서 어디로 흐르는지를 그린 그림이다. 시각, 조건, 순서는 아래의 시퀀스 다이어그램에 있다.
+
+[![매일 아침 새 추천곡을 퍼블리싱하는 데이터 흐름도](publishing-dfd.svg)](publishing-dfd.svg)
+
+- 점선 안이 퍼블리싱이고, 밖은 데이터를 주고받는 외부 엔터티다.
+- 곡 분류표는 `data/` 폴더의 `songs.jsonl`(곡별 분류)과 `composers.json`(작곡가 사전)이다.
+- 배포할지를 정하는 데만 쓰는 데이터, 곧 지금 올라가 있는 곡 목록과 앞 실행의 결과는 그리지 않았다.
+
+그림은 `docs/publishing-dfd.svg`에 있다. 시퀀스 다이어그램에서 주고받는 데이터가 바뀌면 이 그림도 함께 고친다.
+
+## 시퀀스 다이어그램
+
+누가 언제 무엇을 하는지를 순서대로 그린 그림이다.
 
 ```mermaid
 sequenceDiagram
@@ -26,7 +42,7 @@ sequenceDiagram
   deactivate D
   A->>Y: 전체 곡 목록 요청
   activate Y
-  Y-->>A: 제목, 추가된 날, 길이, 재생 가능 여부
+  Y-->>A: 제목, 채널, 추가된 날, 길이, 재생 가능 여부
   deactivate Y
   A->>H: 지금 올라가 있는 곡 목록 요청
   activate H
@@ -45,10 +61,16 @@ sequenceDiagram
       Y-->>A: 설명, 댓글
       deactivate Y
       Note over M: 무료 한도 안에서만 호출
-      A->>M: 영상, 설명, 댓글을 보내 작곡가와 편성을 물음
+      A->>M: 영상, 제목, 채널, 설명, 댓글, 작곡가 사전을 보내<br/>작곡가와 편성을 물음
       activate M
       M-->>A: 답과 근거
       deactivate M
+      opt 작곡가를 가리기 어려울 때
+        A->>Y: 같은 곡의 다른 영상 찾기
+        activate Y
+        Y-->>A: 다른 영상들의 제목과 설명
+        deactivate Y
+      end
       A->>A: 코드로 확인. 확인하지 못하면 분류 대기<br/>(다음 날 다시 물음)
     end
     A->>G: 분류 결과를 분류표에 적어 Push
@@ -72,7 +94,7 @@ sequenceDiagram
   deactivate A
 ```
 
-[sequencediagram.org에서 크게 보기](https://sequencediagram.org/index.html#initialData=C4S2BsFMAJBPOwfceoEVHAWc9QEwPUIc1gXceoCTXAM5Z0AHJwBdHpAaMcB92wABrAGOsBk6kgKAEMBXYAewDsOAtgCNIAJxYAHNqNABjEFN7BoAIgDVgFzmNgEjHAhYvRAF02AWmcCUPQG6AOr0AjzYEhe6IBcFwBntgXaHogTeakgGs6V0NgGdoAGlJaTkFNiVVNQBBAEloGIBzSCVLXgdAHQ7AHZboQAGWwGPR3wDoABFQmRB5RWV1AE1uDgAVDhF0u0dXD29oQBrxwF2BwEquwF0O4sC6ivCa6IBxMAAJVsTZUD5-dIBhOIB6DdKxxMmqiKj1GcgBEF4QRIAFOPS4pTE2FZA1u7irc8vr6ABmAB0AFZoAAxcABAAWAFoADJgSAHACyR2qkVqajmwEWQmgokgEm46Sw0EAIb2ADU7ADorBxmaJOmOxuOgtzYKXWVg6zjcni8BGIJAO8xYLF43GAMG4ADcxGUAFzQQADCzhABxdCoQ0AAnIAdoegwLJ7DeUrYErKLFKMIAfEEFehMtBACmzgByZwA4LdBAIBjgEGBvCACPHAClNJGggFU1wAe44bQMbTSEgjCraUFc6PZ6WAATSCvCMmmAhbgSZSYZ24aA+wAi49BADKt5qtdQVAxGFAdtBYqRTVctMQVgBmxwA2C4AYVft2sAiePQAAUBadRcAY6OAFtHrABKcMgSMwGKp9NGrNmmLVhWAEAmjNhoCNoIAUscAtTOL5fQCZ1WPthWAHAnBgAaR20N2AAobX4AOOpwr4G0C0IApU3QIAN6OAAG9a4Zkum4TNulrzAqJCABB1VB0MWfqHse56XpuwrzHeHZYcMUEbqawrwURgAftYANQN4IABOOADlLgAwfWQgA4g9AgC1Aw+gAYLYADjWABkN0CAJOdgAx60m0CAHwz9AsPBMwKpSVKnhe0FXnSMyEQp1KkZmpp0pRWlUhQk6YZgWCAD815IUtAgAAzfQ9qABUNgAC44e0ksLm+bYDgQmUrZ9BecWZaVuA3C5tggATnYAJ02jmZ0CADxdgAAEwu8E1tAgAkg4AoV2WYAyM2AAB1ym4aaN6aelGWvnlOkwUVoripKMqiNAyIKoALN2ADMd0CADqr1jQIAEqPsYAM53QIAHGuADmzslWk1Savpl5W5WWgAvPYALQ3QIOWC0IAAmPQIAHcuAIyDZaADzdgAy44VMCosiJWAK9NlmAD+1fGVVeqIGdAgAq89k9qhoCwYhoAGquBoA3V3fYALl1WX5VgjpFh3QB+0CRbqR0Li242WvJIOAA015mAD6dVlGdAgCAE9OLIcP4ULNrwrYeRg2CvnaVlulgr6ACF9Sa+oJViAHqj0CAAw9gA3y7Q0CACdDgAUy4AEatBUjRGKZtgCWq4AGnOAAc10CAAE1NEddAgAlLdAArQIAMn3ZOw4DKMr0CAK2L5lI4hlNazzo6AL6j0AAIxkguql4ebCqABnj0CAC+jXgBl992u2wBvQJ7XuAD2dNWmtKsoW4APsuACh9XiAI9D0CACJjrVWL5dnYC5KirXzobQLuKiADzj9pUtqzbgP4MA+4GgBSo8dYpR-ViQKkL9r0MM31y1YENQzDuo86TraQNXMCABzdD7QIAOD2ADU1kd1THCpsxxlCAA2dmukFjVE2fa9GsIjiNpi7poxEAA)
+[sequencediagram.org에서 크게 보기](https://sequencediagram.org/index.html#initialData=C4S2BsFMAJBPOwfceoEVHAWc9QEwPUIc1gXceoCTXAM5Z0AHJwBdHpAaMcB92wABrAGOsBk6kgKAEMBXYAewDsOAtgCNIAJxYAHNqNABjEFN7BoAIgDVgFzmNgEjHAhYvRAF02AWmcCUPQG6AOr0AjzYEhe6IBcFwBntgXaHogTeakgGs6V0NgGdoAGlJaTkFNiVVNQBBAEloGIBzSCVLXgdAHQ7AHZboQAGWwGPR3wDoABFQmRB5RWV1AE1uDgAVDhF0u0dXD29oQBrxwF2BwEquwF0O4sC6ivCa6IBxMAAJVsTZUD5-dIBhOIB6DdKxxMmqiKj1GcgBEF4QRIAFOPS4pTE2FZA1u7irc8vr6ABmAB0AFZoAAxcABAAWAFoADJgSAHACyR2qkVqajmwEWQmgokgEm46Sw0EAIb2ADU7ADorBxmaJOmOxuOgtzYKXWVg6zjcni8BGIJAO8xYLF43GAMG4ADcxGUAFzQQADCzhABxdCoQ0AAnIAdoegwLJ7DeUrYErKLFKMIAfEEFehMtBACmzgByZwA4LdBAIBjgEGBvCACPHAClNJGggFU1wAe44bQMbTSEgjCraUFc6PZ6WAATSCvCMmmAhbgSZSYZ24aA+wAi49BADKt5qtdQVAxGFAdtBYqRTVctMQVgBmxwA2C4AYVft2sAiePQAAUBadRcAY6OAFtHrABKcMgSMwGKp9NGrNmmLVhWAEAmjNhoCNoIAUscAtTOL5fQCZ1WPthWAHAnBgAaaCAERnAAiNr8bbsABQ2vwAOOpwV8BmgWhAFKm6BABvRwAA3rXDMl03CZt0teYFRIQAIOqoOhiz9Q9j3PS9N2FeY7w7fDhngjdTWFFDyMAD9rABqBvBAAJxwAcpcAGD6yEAHEHoEAWoGH0ADBbAAcawAMhugQBJzsAGPWk2gQA+GfoFgUJmBVKSpU8LwQq86RmMjVOpKjM1NOk6P0qkKEnPDMCwQAfmvJCloEAAGb6HtQAKhsAAXHDwUlhc3zbAcHEyknPofzizLStwG4XNsEACc7ABOm0drOgQAeLsAAAmFxQmtoEAEkHAFCuuzAGRmwAAOo0ojTRvPScty19isMxDytFcVJRlURoGRBVABZuwAZjugQAdVesaBAAlRnjABnO6BAA41wAc2aUq12qTV8n1fT9XzymqitfQcsFoaBGN3MtABeewAWhqsTbaEAATHoEADuXAEZBstAB5uwAZcbKmBUWRSrAFemuzAB-a4S6qvVFfOgU7AB9OsCvBC6dABIOwAOsYrGbLSywBMGs8rBAA1x6A4sAD07ZO8rSkJYW8rXIrGk0AE5b0afOy8r+-GW3h8jABV57J7VDQFgxDQANVcDQBuro5wAXLvs4KrBHOKHugX8Md1R6Fzp5T9OgQAGmps0G1IoQBACenFkOH8KFm14VtAes187Xst0sFfQAQvqTX0xKsQA9UegQAGHsAG+XtsAE6HAAplwAI1fC+mzIuwBLVcADTnAAOa6BAACaxjeugQASlugAVoEAGT7snYcBlEj6BAFbFmz4bQjB49IJ3ndHQBfUegABGMkFzxmjc4VQAM8egQAX0a8AN2Zp2u2DT6BG6bwAezsa01pVlPPAB9lwAUPq8QBHoegQARMa6qwguc7BPJUU72egXcVEAHnH7SpbVm3AfwYBbwNAClRp6xSHlrEgVT37XoYYOZDqxRfFyWi711tICPmBAA5uh80BAA4PYAGprB7NRHgqO2vFKCAAbOguJBQb0UcvaFirA6Z0zTDXFcQA)
 
 그림을 고치면 이 링크도 새로 만들어 함께 바꾼다. 링크 안에 그림의 내용이 들어 있다.
 

@@ -8,7 +8,7 @@
 
 - [요구 사항](docs/product-requirements.md): 지금 지켜야 하는 것과 넣지 않기로 한 것. 여기 적힌 것은 운영자에게 묻지 않고 바꾸지 않는다.
 - [스펙](docs/spec.md): 요구 사항을 지키는 자세한 동작과 데이터의 형식
-- [퍼블리싱](docs/publishing.md): 매일 아침 새 곡이 올라가는 시퀀스와 올리기 전에 확인할 것
+- [퍼블리싱](docs/publishing.md): 매일 아침 새 곡이 올라가는 과정을 그린 데이터 흐름도와 시퀀스 다이어그램, 올리기 전에 확인할 것
 - [Gemini의 분류 기준을 다듬은 방법](docs/gemini-classification-tuning.md): 새 곡을 분류하는 기준을 시험하고 고친 과정과 그 결과
 
 ## 폴더

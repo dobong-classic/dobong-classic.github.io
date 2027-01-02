@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 800" width="1100" height="800" role="img" aria-label="매일 아침 새 곡을 퍼블리싱하는 데이터 흐름도">
+<style>text{font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;fill:#211e22}.n{font-size:18px;font-weight:600}.l{font-size:14px}.w{font-size:13px;fill:#5f5860}.e{fill:#ece9e2;stroke:#6b6257;stroke-width:1.5}.p{fill:#fff;stroke:#74203a;stroke-width:2}.s{fill:#dfe8f1}.sl{stroke:#47688a;stroke-width:2.5;fill:none}.t{font-size:32px;font-weight:700}.b{fill:#fff;stroke:#3a353b;stroke-width:2.5;stroke-dasharray:10 6}.f{fill:none;stroke:#3a353b;stroke-width:1.6}</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="4" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3a353b"/></marker></defs>
+<rect width="1100" height="800" fill="#faf9f7"/>
+<rect x="20" y="210" width="1057" height="420" rx="10" class="b"/>
+<text x="44" y="604" class="t" text-anchor="start">퍼블리싱</text>
+<rect x="45" y="40" width="210" height="60" class="e"/>
+<text x="150" y="62" class="w" text-anchor="middle">«카카오톡 단체방»</text>
+<text x="150" y="86" class="n" text-anchor="middle">도봉 클래식 동아리</text>
+<rect x="375" y="40" width="210" height="60" class="e"/>
+<text x="480" y="62" class="w" text-anchor="middle">«YouTube»</text>
+<text x="480" y="86" class="n" text-anchor="middle">재생목록</text>
+<rect x="765" y="40" width="210" height="60" class="e"/>
+<text x="870" y="62" class="w" text-anchor="middle">«Gemini API»</text>
+<text x="870" y="86" class="n" text-anchor="middle">Gemini 3.5 Flash-Lite</text>
+<rect x="42" y="256" width="216" height="88" rx="44" class="p"/>
+<text x="150" y="276" class="w" text-anchor="middle">«AI Agent» 듀엣</text>
+<text x="150" y="301" class="n" text-anchor="middle">1. 추천곡을 유튜브</text>
+<text x="150" y="321" class="n" text-anchor="middle">재생목록에 등록하기</text>
+<rect x="375" y="256" width="210" height="88" rx="44" class="p"/>
+<text x="480" y="288" class="w" text-anchor="middle">«GitHub Actions step»</text>
+<text x="480" y="313" class="n" text-anchor="middle">2. 곡 목록 받기</text>
+<rect x="685" y="256" width="370" height="88" rx="44" class="p"/>
+<text x="870" y="288" class="w" text-anchor="middle">«GitHub Actions step»</text>
+<text x="870" y="313" class="n" text-anchor="middle">3. 새 곡 분류하기</text>
+<rect x="355" y="496" width="250" height="88" rx="44" class="p"/>
+<text x="480" y="528" class="w" text-anchor="middle">«GitHub Actions jobs»</text>
+<text x="480" y="553" class="n" text-anchor="middle">4. 페이지 만들어 올리기</text>
+<rect x="765" y="496" width="210" height="88" class="s"/><path d="M765 496h210M765 584h210" class="sl"/>
+<text x="870" y="520" class="w" text-anchor="middle">«Git repo file»</text>
+<text x="870" y="546" class="n" text-anchor="middle">곡 분류표</text>
+<text x="870" y="568" class="w" text-anchor="middle">곡별 분류, 작곡가 사전</text>
+<rect x="350" y="720" width="260" height="60" class="e"/>
+<text x="480" y="742" class="w" text-anchor="middle">«GitHub Pages»</text>
+<text x="480" y="766" class="n" text-anchor="middle">도봉 클래식 동아리 홈페이지</text>
+<path d="M150 100V250" class="f" marker-end="url(#a)"/>
+<text x="160" y="160" class="l" text-anchor="start">추천 영상</text>
+<path d="M258 300H315V70H369" class="f" marker-end="url(#a)"/>
+<text x="325" y="160" class="l" text-anchor="start">추천 영상</text>
+<path d="M480 100V250" class="f" marker-end="url(#a)"/>
+<text x="490" y="145" class="l" text-anchor="start">제목, 채널, 추가된 날,</text>
+<text x="490" y="165" class="l" text-anchor="start">길이, 재생 가능 여부</text>
+<path d="M585 52H748V250" class="f" marker-end="url(#a)"/>
+<text x="594" y="44" class="l" text-anchor="start">설명, 댓글</text>
+<path d="M585 84H728V250" class="f" marker-end="url(#a)"/>
+<text x="594" y="76" class="l" text-anchor="start">같은 곡의 다른 영상</text>
+<path d="M800 256V106" class="f" marker-end="url(#a)"/>
+<text x="810" y="135" class="l" text-anchor="start">영상 주소, 제목,</text>
+<text x="810" y="155" class="l" text-anchor="start">채널, 설명, 댓글,</text>
+<text x="810" y="175" class="l" text-anchor="start">작곡가 사전</text>
+<path d="M940 100V250" class="f" marker-end="url(#a)"/>
+<text x="950" y="135" class="l" text-anchor="start">작곡가, 편성,</text>
+<text x="950" y="155" class="l" text-anchor="start">확인한 근거</text>
+<path d="M585 300H679" class="f" marker-end="url(#a)"/>
+<text x="634" y="290" class="l" text-anchor="middle">곡 목록</text>
+<path d="M480 344V490" class="f" marker-end="url(#a)"/>
+<text x="490" y="425" class="l" text-anchor="start">곡 목록</text>
+<path d="M800 344V490" class="f" marker-end="url(#a)"/>
+<text x="810" y="425" class="l" text-anchor="start">분류 결과</text>
+<path d="M940 496V350" class="f" marker-end="url(#a)"/>
+<text x="950" y="415" class="l" text-anchor="start">적힌 분류,</text>
+<text x="950" y="435" class="l" text-anchor="start">작곡가 사전</text>
+<path d="M765 540H611" class="f" marker-end="url(#a)"/>
+<text x="688" y="510" class="l" text-anchor="middle">적힌 분류,</text>
+<text x="688" y="530" class="l" text-anchor="middle">작곡가 사전</text>
+<path d="M480 584V714" class="f" marker-end="url(#a)"/>
+<text x="490" y="680" class="l" text-anchor="start">새 페이지</text>
+<rect x="700" y="690" width="34" height="20" class="e"/>
+<text x="744" y="705" class="w" text-anchor="start">외부 엔터티</text>
+<rect x="860" y="690" width="34" height="20" rx="10" class="p"/>
+<text x="904" y="705" class="w" text-anchor="start">프로세스</text>
+<rect x="700" y="730" width="34" height="20" class="s"/><path d="M700 730h34M700 750h34" class="sl"/>
+<text x="744" y="745" class="w" text-anchor="start">데이터 저장소</text>
+<path d="M860 740H888" class="f" marker-end="url(#a)"/>
+<text x="904" y="745" class="w" text-anchor="start">데이터 흐름</text>
+</svg>
