@@ -1,4 +1,5 @@
 import { addedText, byLetter, cleanQuery, compareComposers, deployedText, describe, ERAS, FACETS, facetCounts, FORMS, fromHash, isEmpty, lastAdded, matches, nameComposers, NO_COMPOSER, search, searchText, toHash, updatedText } from './catalog.js';
+import { isCut, showFullTitles } from './full-title.js';
 import { inView, toCenter, VirtualList } from './list.js';
 import { Playback } from './playback.js';
 import { Queue } from './queue.js';
@@ -21,6 +22,7 @@ let byId;
 let filter = {};
 let visible = [];
 let list;
+let hideFullTitle = () => {};
 
 const queue = new Queue();
 let queueFilter = {}; // 지금 듣는 묶음의 분류
@@ -189,6 +191,7 @@ function showNow() {
   $('play').setAttribute('aria-label', $('play').title);
   $('play').classList.toggle('playing', playback.playing);
   if (song) {
+    if ($('now-title').textContent !== song.title) hideFullTitle();
     $('now-title').textContent = song.title;
     $('now-added').textContent = song.addedAt ? addedText(song.addedAt) : '';
     if (consented() && playback.started) save('queue', { ...queue.save(), filter: queueFilter });
@@ -480,6 +483,7 @@ function onSearch() {
 }
 
 function showList() {
+  hideFullTitle();
   visible = songsIn(filter);
   const title = $(isEmpty(filter) ? 'all-title' : 'category-name');
   title.textContent = describe(filter, data.composers);
@@ -520,6 +524,20 @@ function renderRow(song) {
   }
   markCurrent(row, song);
   return row;
+}
+
+/** 줄어들 수 있는 곡명 세 곳: 곡 목록, 플레이어, 듣던 곡 이어 듣기 */
+function titleAt(target) {
+  const row = target.closest('.row-title');
+  if (row) return { area: row, box: row, text: row.textContent };
+  const resumed = target.closest('#resume');
+  if (resumed) return { area: resumed, box: resumed, text: $('resume-title').textContent, belowOnly: true };
+  const now = target.closest('.now-name');
+  if (!now) return null;
+  const box = $('now-title');
+  const hint = '목록에서 보기';
+  box.title = isCut(box) ? '' : hint; // 쪽지와 브라우저의 풍선말이 겹치지 않게 한다.
+  return { area: now, box, text: box.textContent, hint: box.disabled ? '' : hint, belowOnly: true };
 }
 
 async function share() {
@@ -576,6 +594,7 @@ function resume() {
 
 async function main() {
   list = new VirtualList($('list'), renderRow);
+  hideFullTitle = showFullTitles(titleAt);
   try {
     const res = await (window.playlistRequest ?? fetch('playlist.json', { cache: 'no-cache' })); // index.html이 먼저 받기 시작한다.
     if (!res.ok) throw new Error(res.status);
