@@ -103,3 +103,31 @@ test('광고 때문에 끝났다는 신호가 두 번 와도 한 곡만 넘어�
   p.onState(0);
   assert.deepEqual(calls, ['load a', 'load b', 'load c']);
 });
+
+test('멈춰 선 뒤에 다른 곡을 걸면 오류를 잊고 그 곡을 튼다', () => {
+  const { p, calls, queue } = setup();
+  p.prepare();
+  p.onError(153);
+  queue.startInOrder(['x', 'y']);
+  p.prepare();
+  p.toggle();
+  assert.deepEqual(calls, ['cue a', 'cue x', 'play']);
+  p.onState(1);
+  p.onState(0);
+  assert.equal(calls.at(-1), 'load y');
+});
+
+test('멈췄을 때와 시작 전에만 쉬는 상태이고, 곡이 넘어가는 사이는 아니다', () => {
+  const { p } = setup();
+  assert.equal(p.idle, true);
+  p.start();
+  assert.equal(p.idle, false);
+  p.onState(1);
+  p.onState(0);
+  assert.equal(p.idle, false);
+  p.onState(1);
+  p.onState(2);
+  assert.equal(p.idle, true);
+  p.toggle();
+  assert.equal(p.idle, false);
+});

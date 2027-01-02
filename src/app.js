@@ -31,7 +31,7 @@ let connecting = false;
 const playback = new Playback({
   queue,
   player: {
-    load: (id) => (player ? player.load(id) : connect(true)),
+    load: (id, at) => (player ? player.load(id, at) : connect(true)),
     cue: (id) => (player ? player.cue(id) : connect(false)),
     play: () => (player ? player.play() : connect(true)),
     pause: () => player?.pause(),
@@ -47,6 +47,7 @@ const consented = () => load('consent') === true || consented.now === true;
 async function connect(autoplay) {
   if (!consented()) {
     document.documentElement.classList.remove('consented'); // 페이지를 연 뒤에 동의를 지웠으면 다시 묻는다.
+    playback.started = false; // 누르기만 했고 아직 듣지 않았다.
     $('video').scrollIntoView({ block: 'nearest' });
     $('agree').focus();
     showNotice({ type: 'consent' });
@@ -94,7 +95,7 @@ function agree() {
   consented.now = true;
   save('consent', true);
   showNotice(null);
-  if (!queue.current) queue.startShuffle(playableIds({}));
+  hangNow();
   playback.start();
 }
 
@@ -168,7 +169,7 @@ function goToRow(i) {
 function follow() {
   const before = followed;
   followed = queue.current;
-  if (!before || before === followed) return;
+  if (!playback.started || !before || before === followed) return;
   const painting = document.querySelector('.painting').getBoundingClientRect();
   if (isEmpty(filter) && painting.bottom > 0) return; // 대문의 그림을 보고 있다.
   const [from, to] = [rowOf(before), rowOf(followed)];
@@ -193,7 +194,7 @@ function showNow() {
     if (consented() && playback.started) save('queue', { ...queue.save(), filter: queueFilter });
   }
   if (playback.started) earlier = null;
-  $('resume').hidden = !earlier;
+  $('resume').hidden = !earlier || earlier.id === queue.current;
   list.eachRow(markCurrent);
   showListening();
   showFindable();
@@ -212,7 +213,8 @@ function showMeta() {
   if (!song) return;
   const composer = composerNames(song);
   const place = `${queue.shuffled ? '셔플' : '순서대로'} ${number(queue.pos + 1)}/${number(queue.order.length)}`;
-  const parts = !playback.started ? ['최근 추천곡', composer]
+  const newest = !playback.started && !queue.shuffled && queue.pos === 0 && bundle(queueFilter) === 'all';
+  const parts = newest ? ['최근 추천곡', composer]
     : [describe(queueFilter, data.composers).split(' · ').includes(composer) ? '' : composer, backToListening(), place];
   $('now-meta').replaceChildren(...parts.filter(Boolean).flatMap((part, i) => (i ? [' · ', part] : [part])));
 }
@@ -229,12 +231,11 @@ function showListening() {
   showSwitch();
 }
 
-/** 듣는 묶음과 다른 분류를 보고 있으면 그 분류로 바꿔 들을지 묻는다. 답하지 않아도 듣던 묶음이 이어진다. */
+/** 듣는 동안 다른 분류를 열면 그 분류로 바꿔 들을지 묻는다. 답하지 않아도 듣던 묶음이 이어진다. */
 let stayed = ''; // '그대로 듣기'를 고른 분류. 다른 분류로 가면 다시 묻는다.
 const stayKey = (f) => (f.find ? 'find' : bundle(f)); // 검색어를 마저 적는 동안에는 다시 묻지 않는다.
 function showSwitch() {
-  const on = playback.playing || !$('switch').hidden; // 곡이 넘어가는 사이에 깜빡이지 않게 한다.
-  const ask = on && !isEmpty(filter) && !filter.outside
+  const ask = playback.started && !isEmpty(filter) && !filter.outside
     && bundle(filter) !== bundle(queueFilter) && stayKey(filter) !== stayed && playableIds(filter).length > 0;
   $('switch').hidden = !ask;
   // '모든 곡'과 '2026년에 추가된 곡'은 이름이 이미 곡이라 ' 분류의 곡들'을 붙이지 않는다.
@@ -249,6 +250,36 @@ function showSwitch() {
 
 const songsIn = (f) => search((f.outside ? outside : songs).filter((s) => matches(s, f)), f.find ?? '', (s) => s.text);
 const playableIds = (f) => songsIn(f).filter((s) => s.embeddable).map((s) => s.id);
+
+/**
+ * 소리가 나지 않을 때 다른 목록을 열면 그 목록의 첫 곡을 건다. 대문에서는 가장 최근 추천곡이다.
+ * 듣다가 멈춘 곡은 이어 듣는 단추로 남긴다. 걸 곡이 없는 화면에서는 걸려 있던 곡을 그대로 둔다.
+ */
+let hangTimer = null;
+function hang() {
+  clearTimeout(hangTimer);
+  hangTimer = null;
+  if (!playback.idle) return;
+  if (queue.current && bundle(filter) === bundle(queueFilter)) return;
+  let chosen = filter;
+  let ids = playableIds(chosen);
+  if (!ids.length) {
+    if (queue.current) return;
+    chosen = {};
+    ids = playableIds(chosen);
+  }
+  const before = queue.current;
+  if (playback.started) remember(queue, queueFilter, player?.time());
+  queueFilter = { ...chosen };
+  queue.startInOrder(ids, ids.find((id) => !playback.blocked.has(id)));
+  if (consented() && queue.current !== before) playback.prepare();
+  else showNow();
+}
+
+/** 검색어를 적고 기다리는 중이면 지금 건다. */
+function hangNow() {
+  if (hangTimer !== null) hang();
+}
 
 /** here: 지금 보는 목록의 단추를 눌렀으면 걸린 곡을 그 목록에서 보여 준다. */
 function listen(mode, chosen, { startId, here = false } = {}) {
@@ -395,6 +426,7 @@ function onNavigate() {
     scrollTo(0, 0);
     $('category-name').focus({ preventScroll: true });
   }
+  hang();
 }
 
 /** 찾기 칸은 전체 셔플 옆의 돋보기를 눌렀을 때만 열린다. */
@@ -426,6 +458,8 @@ function onSearch() {
   }
   showFilter();
   if (!before.find) scrollTo(0, 0);
+  clearTimeout(hangTimer);
+  hangTimer = setTimeout(hang, 850); // 검색어를 적는 동안 곡이 자꾸 바뀌지 않게, 다 적기를 기다린다.
 }
 
 function showList() {
@@ -501,28 +535,26 @@ function showStats() {
   $('show-review').textContent = `분류 대기 ${number(review)}곡 보기`;
 }
 
-/** 접속하면 가장 최근에 추천받은 곡을 건다. 지난번에 듣던 곡이 따로 있으면 이어 듣는 단추를 남긴다. */
+/** 듣던 곡으로 돌아갈 수 있게 적어 둔다. at은 멈춘 자리(초)다. */
 let earlier = null;
+function remember(heard, f, at) {
+  earlier = { queue: heard.save(), filter: f, id: heard.current, at };
+  $('resume-title').textContent = byId.get(heard.current).title;
+}
+
+/** 접속하면 보고 있는 목록의 첫 곡을 건다. 지난번에 듣던 곡이 걸린 곡과 다르면 이어 듣는 단추를 남긴다. */
 function welcome() {
-  queue.startInOrder(playableIds({}));
-  if (!consented()) {
-    showNow();
-    return;
-  }
-  const saved = load('queue');
+  const saved = consented() ? load('queue') : null;
   const f = fromHash(toHash(saved?.filter ?? {}), songs);
   const before = new Queue();
-  if (before.restore(saved, playableIds(f)) && before.current !== queue.current) {
-    earlier = { queue: before.save(), filter: f };
-    $('resume-title').textContent = byId.get(before.current).title;
-  }
-  playback.prepare();
+  if (before.restore(saved, playableIds(f))) remember(before, f);
+  hang();
 }
 
 function resume() {
   queueFilter = earlier.filter;
   queue.restore(earlier.queue, playableIds(queueFilter));
-  playback.start();
+  playback.start(earlier.at);
 }
 
 async function main() {
@@ -554,10 +586,15 @@ async function main() {
   showFilter();
 
   $('agree').onclick = agree;
-  $('play').onclick = () => playback.toggle();
+  // 검색어를 적고 바로 눌러도 보이는 목록의 곡이 나오게, 먼저 건다.
+  const control = (act) => () => {
+    hangNow();
+    act();
+  };
+  $('play').onclick = control(() => playback.toggle());
   $('now-title').onclick = () => goToRow(rowOf(queue.current));
-  $('next').onclick = () => playback.next();
-  $('prev').onclick = () => playback.prev();
+  $('next').onclick = control(() => playback.next());
+  $('prev').onclick = control(() => playback.prev());
   $('shuffle-all').onclick = () => {
     listen('shuffle', {});
     if (!isEmpty(filter)) location.hash = toHash({ all: true }); // 듣는 묶음과 보는 화면을 맞춘다.

@@ -31,10 +31,11 @@ export async function createPlayer(element, { videoId, autoplay, onState, onErro
       playerVars: { autoplay: autoplay ? 1 : 0, playsinline: 1, rel: 0, hl: 'ko', origin: location.origin },
       events: {
         onReady: () => resolve({
-          load: (id) => yt.loadVideoById(id),
+          load: (id, at) => (at ? yt.loadVideoById(id, at) : yt.loadVideoById(id)),
           cue: (id) => yt.cueVideoById(id),
           play: () => yt.playVideo(),
           pause: () => yt.pauseVideo(),
+          time: () => yt.getCurrentTime(),
         }),
         onStateChange: (e) => onState(e.data),
         onError: (e) => onError(e.data),

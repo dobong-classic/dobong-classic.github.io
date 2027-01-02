@@ -15,21 +15,30 @@ export class Playback {
     this.playing = false;
     this.started = false; // 사용자가 재생을 시작했는지
     this.halted = false;
+    this.paused = false; // 듣다가 멈췄는지. 곡이 넘어가는 사이는 멈춘 것이 아니다.
     this.heard = false; // 지금 곡이 한 번이라도 재생됐는지
   }
 
-  /** 지금 곡을 재생한다. 사용자가 누른 동작에서 부른다. */
-  start() {
+  /** 소리가 나지 않고, 저절로 이어질 것도 없는 상태. */
+  get idle() {
+    return !this.started || this.paused || this.halted;
+  }
+
+  /** 지금 곡을 재생한다. 사용자가 누른 동작에서 부른다. at은 시작할 자리(초)다. */
+  start(at) {
     this.fails = 0;
     this.halted = false;
     this.started = true;
     this.onNotice(null);
-    this.#open(this.queue.current);
+    this.#open(this.queue.current, at);
   }
 
-  /** 지난번에 듣던 곡을 재생하지 않고 준비만 한다. */
+  /** 곡을 재생하지 않고 걸어 두기만 한다. 앞서 걸려 있던 곡의 오류는 잊는다. */
   prepare() {
+    this.fails = 0;
+    this.halted = false;
     this.started = false;
+    this.onNotice(null);
     this.#open(this.queue.current);
   }
 
@@ -38,6 +47,7 @@ export class Playback {
     else if (this.playing) this.player.pause();
     else {
       this.started = true;
+      this.paused = false;
       this.player.play();
     }
   }
@@ -58,15 +68,16 @@ export class Playback {
     this.#open(id);
   }
 
-  #open(id) {
+  #open(id, at) {
     this.retried = false;
     this.playing = false;
+    this.paused = false;
     this.heard = false;
     if (!id) {
       this.#halt('all-failed');
       return;
     }
-    if (this.started) this.player.load(id);
+    if (this.started) this.player.load(id, at);
     else this.player.cue(id);
     this.onChange();
   }
@@ -85,11 +96,13 @@ export class Playback {
       this.halted = false;
       this.started = true;
       this.playing = true;
+      this.paused = false;
       this.heard = true;
       this.onNotice(null, { keepSkipped: true });
       this.onChange();
     } else if (state === PAUSED) {
       this.playing = false;
+      this.paused = true;
       this.onChange();
     } else if (state === ENDED) {
       // 영상 끝의 광고 때문에 끝났다는 신호가 두 번 와도 다음 곡을 건너뛰지 않는다.
@@ -101,6 +114,7 @@ export class Playback {
 
   onAutoplayBlocked() {
     this.playing = false;
+    this.paused = true;
     this.onNotice({ type: 'press-play' });
     this.onChange();
   }
