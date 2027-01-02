@@ -14,12 +14,31 @@
   {{CARD}}
   <meta name="theme-color" content="#efeeeb">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <!-- 스타일시트 뒤에 두면 그것을 다 받을 때까지 실행되지 않으므로 앞에 둔다. -->
+  <script>
+    // 이미 동의한 방문자에게 동의 문구가 잠깐 보이지 않게, 화면을 그리기 전에 확인한다. 키는 store.js와 같다.
+    try {
+      if (localStorage.getItem('classic-shuffle:consent') === 'true') document.documentElement.classList.add('consented');
+    } catch {
+      // 저장이 막힌 브라우저에서는 처음처럼 동의를 묻는다.
+    }
+    // 곡 목록은 프로그램 파일을 기다리지 않고 함께 받기 시작한다. app.js가 이어서 쓴다.
+    window.playlistRequest = fetch('playlist.json', { cache: 'no-cache' });
+    window.playlistRequest.catch(() => {}); // 실패는 app.js가 알린다.
+  </script>
   <link rel="preload" href="fonts/eb-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
+  <script>
+    // 분류나 검색 주소로 열면 대문의 그림이 잠깐 보이지 않게, 처음부터 분류 화면으로 시작한다. 없는 분류면 app.js가 대문으로 되돌린다.
+    {
+      const chosen = new URLSearchParams(location.hash.slice(1));
+      if (['composer', 'form', 'era', 'year', 'find', 'all', 'review', 'outside'].some((key) => chosen.get(key))) document.body.classList.add('in-category');
+    }
+  </script>
   <header class="opening">
     <div class="opening-text">
       <h1><a href="#">{{TITLE}}</a></h1>
@@ -35,10 +54,10 @@
         </div>
         <button type="button" class="shuffle-all" id="shuffle-all" disabled>
           <span class="shuffle-name">전체 셔플</span>
-          <span class="shuffle-count" id="total-playable">곡 목록을 불러오는 중</span>
+          <span class="shuffle-count" id="total-playable">{{COUNT}}</span>
         </button>
       </div>
-      <p class="updated" id="stats"></p>
+      <p class="updated" id="stats">{{UPDATED}}</p>
     </div>
     <figure class="painting">
       <!-- 퍼블릭 도메인. 원본: 위키미디어 공용 File:Vilhelm Hammershøi, Stue med kvinde ved klaver, Strandgade 30, 1901.jpg -->

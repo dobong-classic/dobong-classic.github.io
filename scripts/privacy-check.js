@@ -1,7 +1,7 @@
 // npm run privacy: 공개될 파일과 dist/에 넣지 말아야 할 말이 있는지 찾는다.
 // 재생목록 ID는 분류 메뉴 끝의 링크에 쓰는 dist/playlist.json의 playlistId에만 둔다.
 // 찾을 이름은 이 파일에 적지 않고, git에서 제외한 .private-words.txt에 한 줄에 하나씩 적는다.
-// 앞에 ~를 붙인 말은 음악에서도 흔히 쓰는 말이라, dist/playlist.json에 담긴 유튜브 곡 제목과 채널 이름에서는 찾지 않는다.
+// 앞에 ~를 붙인 말은 음악에서도 흔히 쓰는 말이라, dist/playlist.json에 담긴 유튜브 곡 제목에서는 찾지 않는다.
 // 공개하기로 한 설명 문서(docs/)에서도 ~를 붙인 말은 찾지 않는다. 나머지 말은 docs/에서도 모두 찾는다.
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { fail, root } from './lib/data.js';
@@ -26,8 +26,8 @@ const all = globSync('**/*', { cwd: root('.'), exclude: (f) => f === 'node_modul
   .map((f) => f.replaceAll('\\', '/'));
 const files = [...new Set(all)].filter((f) => (f.startsWith('dist/') || !isIgnored(f)) && statSync(root(f)).isFile()).sort();
 
-/** 곡 제목과 채널 이름을 비운 playlist.json. 나머지 값은 그대로 찾는다. */
-const withoutTitles = (json) => JSON.stringify(JSON.parse(json), (key, v) => (key === 'title' || key === 'channel' ? '' : v));
+/** 곡 제목을 비운 playlist.json. 나머지 값은 그대로 찾는다. */
+const withoutTitles = (json) => JSON.stringify(JSON.parse(json), (key, v) => (key === 'title' ? '' : v));
 
 const found = [];
 for (const file of files) {

@@ -1,6 +1,7 @@
 // npm run build: 분류를 합쳐 dist/에 페이지를 만든다. --sample이면 표본으로 만든다.
 import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fail, loadCache, loadData, loadSample, readJson, root } from './lib/data.js';
+import { lastAdded, updatedText } from '../src/catalog.js';
 import { buildPlaylist, shrinkProblem } from './lib/playlist.js';
 
 const config = readJson(root('config.json'));
@@ -25,12 +26,18 @@ const card = address ? [
   '<meta name="twitter:card" content="summary_large_image">',
 ].join('\n  ') : '';
 
+// 곡 목록이 온 뒤에 적으면 단추와 제목이 움직이므로, 대문의 곡 수와 날짜는 처음부터 넣어 둔다.
+const day = lastAdded(playlist.songs);
+const updated = playlist.sample ? '표본 시험판' : `<time datetime="${day}">${updatedText(day)}</time>`;
+
 rmSync(root('dist'), { recursive: true, force: true });
 cpSync(root('src'), root('dist'), { recursive: true });
 for (const page of ['index.html', 'privacy.html']) {
   const html = readFileSync(root(`src/${page}`), 'utf8')
     .replaceAll('{{TITLE}}', config.title)
     .replace('{{CARD}}', card)
+    .replace('{{COUNT}}', `${playlist.counts.playable.toLocaleString('ko-KR')}곡`)
+    .replace('{{UPDATED}}', updated)
     .replace('{{ROBOTS}}', config.noindex ? '<meta name="robots" content="noindex">' : '');
   writeFileSync(root(`dist/${page}`), html);
 }

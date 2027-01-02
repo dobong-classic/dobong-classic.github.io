@@ -46,6 +46,7 @@ const consented = () => load('consent') === true || consented.now === true;
 
 async function connect(autoplay) {
   if (!consented()) {
+    document.documentElement.classList.remove('consented'); // 페이지를 연 뒤에 동의를 지웠으면 다시 묻는다.
     $('video').scrollIntoView({ block: 'nearest' });
     $('agree').focus();
     showNotice({ type: 'consent' });
@@ -527,7 +528,7 @@ function resume() {
 async function main() {
   list = new VirtualList($('list'), renderRow);
   try {
-    const res = await fetch('playlist.json', { cache: 'no-cache' });
+    const res = await (window.playlistRequest ?? fetch('playlist.json', { cache: 'no-cache' })); // index.html이 먼저 받기 시작한다.
     if (!res.ok) throw new Error(res.status);
     data = await res.json();
     data.composers = nameComposers(data.composers);

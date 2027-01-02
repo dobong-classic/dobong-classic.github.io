@@ -8,14 +8,18 @@ export function buildPlaylist(source, songs, dict) {
   // hide: 음악이 아니어서 페이지에서만 빼기로 한 영상. 유튜브 재생목록에는 그대로 있다.
   const shown = source.items.filter((item) => !byId.get(item.id)?.hide);
   const merged = shown.map((item) => {
-    const c = byId.get(item.id) ?? { composer: null, form: null, instruments: [], review: true };
+    const c = byId.get(item.id) ?? { composer: null, form: null, review: true };
     for (const id of c.composer ?? []) used.add(id);
     const eras = c.era ? [c.era] : [...new Set((c.composer ?? []).map((id) => composers.get(id).era))];
+    // 방문자가 받을 양을 줄이려고 화면에 쓰는 값만 담는다.
+    const { id, title, addedAt, embeddable } = item;
     return {
-      ...item,
+      id,
+      title,
+      addedAt,
+      embeddable,
       composer: c.composer,
       form: c.form,
-      instruments: c.instruments,
       era: eras,
       ...(c.review && { review: true }),
     };

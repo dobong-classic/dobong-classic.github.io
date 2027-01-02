@@ -133,8 +133,8 @@ test('API에서 2,400곡을 모두 받아 나누어 센다', async () => {
   const out = JSON.stringify(playlist);
   assert.ok(!out.includes('PLAYLIST-OWNER') && !out.includes('SECRET-KEY'));
   assert.deepEqual(playlist.songs[1], {
-    id: vid(1), title: 'Mozart Symphony No. 1', channel: 'Channel 1', sec: 3723, addedAt: '2021-01-01', embeddable: true,
-    composer: ['mozart'], form: 'orchestral', instruments: [], era: ['고전'],
+    id: vid(1), title: 'Mozart Symphony No. 1', addedAt: '2021-01-01', embeddable: true,
+    composer: ['mozart'], form: 'orchestral', era: ['고전'],
   });
 });
 

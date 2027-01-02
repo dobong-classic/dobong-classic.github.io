@@ -61,6 +61,7 @@ button:disabled { color: var(--shade); cursor: default; }
 .consent { height: 100%; min-height: 200px; display: grid; align-content: center; justify-items: center; gap: 16px; padding: 14px 24px; color: var(--cloth); text-align: center; }
 .consent p { max-width: 22em; font: 300 1rem/1.7 var(--serif); }
 .consent .primary { background: var(--cloth); border-color: var(--cloth); color: var(--dress); }
+.consented .consent, .consented .terms { display: none; }
 .terms { padding: 10px 20px 0; color: var(--shade); font-size: .9rem; }
 .now { padding: 14px 20px 6px; border-bottom: 1px solid var(--thread); }
 .now-title { display: block; max-width: 100%; min-height: 0; padding: 0; border: 0; font: 400 1.1rem/1.5 var(--serif); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -144,6 +145,7 @@ body:not(.in-category) .shuffle-all { order: -1; } /* 대문에서는 단추가 
 
 /* 음악회 프로그램처럼: 작곡가, 곡 */
 .list { --row: 6; position: relative; }
+.list:not([style]) { height: 100vh; } /* 곡 목록이 오기 전에 맨 아래 글이 올라와 보이지 않게 한다. 오면 list.js가 높이를 정한다. */
 .row { position: absolute; left: 0; right: 0; height: 6rem; display: flex; align-items: stretch; border-top: 1px solid var(--thread); }
 .row > button, .row > div {
   flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; text-align: left;
@@ -172,7 +174,7 @@ footer { padding: 48px 20px calc(48px + env(safe-area-inset-bottom)); display: g
 .noscript { padding: 16px; }
 
 /* 분류 페이지에서는 그림을 걷고 이름만 남긴다. */
-.in-category .painting { display: none; }
+.in-category .painting, .in-category .all { display: none; }
 .in-category .opening-text { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; }
 .in-category .opening h1 { font-size: min(1.6rem, 6.6vw); line-height: 1; white-space: nowrap; }
 .in-category .opening-actions { flex-wrap: nowrap; gap: 8px; margin: 0; }
