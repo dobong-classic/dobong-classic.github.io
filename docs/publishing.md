@@ -27,8 +27,15 @@ sequenceDiagram
   activate A
   A->>Y: 전체 곡 목록 요청
   activate Y
-  Y-->>A: 제목, 길이, 재생 가능 여부
+  Y-->>A: 제목, 추가된 날, 길이, 재생 가능 여부
   deactivate Y
+  opt 9시 30분일 때
+    A->>H: 지금 올라가 있는 곡 목록 요청
+    activate H
+    H-->>A: 곡 목록
+    deactivate H
+    A->>A: 그사이 유튜브에서 삭제되거나 막힌 영상 찾기
+  end
   A->>A: 분류표에 없는 새 곡 찾기
   opt 9시 10분일 때
     A->>G: 분류 대기로 남은 곡 요청
@@ -51,13 +58,6 @@ sequenceDiagram
     end
     A->>G: 분류 결과를 분류표에 적어 Push
   end
-  opt 9시 30분일 때
-    A->>H: 지금 올라가 있는 곡 목록 요청
-    activate H
-    H-->>A: 곡 목록
-    deactivate H
-    A->>A: 그사이 유튜브에서 삭제되거나 막힌 영상 찾기
-  end
   opt 새 곡, 새로 분류된 곡, 뺄 영상이 있거나<br/>앞 배포가 실패했을 때
     A->>A: 분류표와 합치고 검사한 뒤 페이지 빌드
     alt 검사 통과
@@ -77,7 +77,7 @@ sequenceDiagram
   deactivate A
 ```
 
-[sequencediagram.org에서 크게 보기](https://sequencediagram.org/index.html#initialData=C4S2BsFMAJBPOwfceoEVHAWc9QEwPUIc1gXceoCTXAM5Z0AHJwBdHpAaMcB92wABrAGOsBk6kgKAEMBXYAewDsOAtgCNIAJxYAHNqNABjEFN7BoAIgDVgFzmNgEjHAhYvRAF02AWmcCUPQG6AOr0AjzYEhe6IBcFwBntgXaHogTeakgGs6V0NgGdoAGlJaTkFNiVVNQBBAEloGIBzSCVLXgdAHQ7AHZboQAGWwGPR3wDoABFQmRB5RWV1AE1uDgAVDhF0u0dXD29oQBrxwF2BwEquwF0O4sC6ivCa6IBxMAAJVsTZUD5-dIBhOIB6DdKxxMmqiKj1GcgBEF4QRIAFOPS4pTE2FZA1u7irc8vr6ABmAB0AFZoAAxcABAAWAFoADJgSAHACyR2qkVqajmwEWQmgokgEm46Sw0EAIb2ADU7ADorBxmaJOmOxuOgtzYKXWVg6zjcni8BGIJAO8xYLF43GAMG4ADcxGUAFzQQADCzhABxdCoQ0AAnIAdoegwLJ7DeUrYErKLFKMIAfEEFehMtBACmzgByZwA4LdBAIBjgEGBvCACPHAClNJGggFU1wAe44bQMbTSEgjCraUFc6PZ6WAATSCvCMmmAhbgSZSYZ24aA+wAi49BADKt5qtdQVAxGFAdtBYqRTqfTRqzZoAvF3ADejTEDhQANNB+4AA3sADIvQJlLGJvNY90XiyUy0SJBXKtVwRA66AARgADGSRwAmI8j-5H8MgSMwGIsGLVhWAEAmjNhoCNoIAUscAtTPX2-QBMdSxpaMQKoAOBODCOgAcdTgI4DNAtCAKVNo5jm2GY3p2EyPqBCqUlSFCAGOjfoYO+gB8M-QLC5sou6HmSiCVjhMx4RS0CAADN9D2oAFQ2AALj76-v+nZ0jMIFgeSrEcdg6EdqadItlReakbggAZDeJ7H0NgvplpW4DcLm2CABOdgAnTdAAAUmCkoAPF2AAATACUD5PtAgAkg4AoV2AD810CAMjNgAAdd+f4YQBQGiQqrkjj50mZqaExiqa0qysiCqACzdgAzHdAgA6q9Y0CABKjZCADiDgAzndAgAca4AObMOZaCVJiOoVed5ZaAC89gAtDdAgCJ41gtCAAJj0CAB3LgCMg2WgA83YAMuOCaaqLIsF0CAK9NHmAD+1gAONRFmFjeVYmACrz2T2qGgLBiGgAaq4GgDdXXtgAuXWpHFWKZRlDdAgAFDVqup0RQRm6sN9nyUxLHQIADTVuYAPp3iQR0CAIATgAtoyyHD+FCza8K21EPQCR4MeV8wKiQgAQdVQdDFiRpKfgJAWdsK8yTXjwxLQBwo4WJgAftYANQN4IABOOADlLgAwfXl0CALUD4GABgt82qYAk52ADHrSbQBRMNw4pFkjna4lulgI6ACF9Sa+vzViAHqj0CAAw9gA3y7Q0CACdDgAUy4AEavaatLFUl1gCWq4AGnOAAc10CAAE1dNpdAgAlLdAArQIAMn3ZOw4DKC70CAK2Lbko7aXukNrOtmYAvqP7mS9mE6aVNWqj0CABnj0CAC+jXgBrtFNEwHyjZzngA9nUusWrtAGeAD7LgAofV4gCPQ9AgAiY8lViUup2B8SobX66G0DPiogA84-aVLas24D+DAeeBoAUqMjTFK6ymJxv2vQwx7fbVjXUqqrPbqusS9Ps-QIAHN3gdAgA4PYANTVV6va4Z+ruVUIADZ1RyQAM02x9qM6weS8k0wpzvEAA)
+[sequencediagram.org에서 크게 보기](https://sequencediagram.org/index.html#initialData=C4S2BsFMAJBPOwfceoEVHAWc9QEwPUIc1gXceoCTXAM5Z0AHJwBdHpAaMcB92wABrAGOsBk6kgKAEMBXYAewDsOAtgCNIAJxYAHNqNABjEFN7BoAIgDVgFzmNgEjHAhYvRAF02AWmcCUPQG6AOr0AjzYEhe6IBcFwBntgXaHogTeakgGs6V0NgGdoAGlJaTkFNiVVNQBBAEloGIBzSCVLXgdAHQ7AHZboQAGWwGPR3wDoABFQmRB5RWV1AE1uDgAVDhF0u0dXD29oQBrxwF2BwEquwF0O4sC6ivCa6IBxMAAJVsTZUD5-dIBhOIB6DdKxxMmqiKj1GcgBEF4QRIAFOPS4pTE2FZA1u7irc8vr6ABmAB0AFZoAAxcABAAWAFoADJgSAHACyR2qkVqajmwEWQmgokgEm46Sw0EAIb2ADU7ADorBxmaJOmOxuOgtzYKXWVg6zjcni8BGIJAO8xYLF43GAMG4ADcxGUAFzQQADCzhABxdCoQ0AAnIAdoegwLJ7DeUrYErKLFKMIAfEEFehMtBACmzgByZwA4LdBAIBjgEGBvCACPHAClNJGggFU1wAe44bQMbTSEgjCraUFc6PZ6WAATSCvCMmmAhbgSZSYZ24aA+wAi49BADKt5qtdQVAxGFAdtBYqRTqfTRqzZoAvF3ADejTEDhQANNB+4AA3sADIvQJlLGJvNY90XiyUy0SJBXKtVwRA66AARgADGSRwAmI8j-5H8MgSMwGIsGLVhWAEAmjNhoCNoIAUscAtTPX2-QBMdSxpaMQKoAOBODCOjZuoABQ0joAHHU4COAzQLQgClTaOY5thmN6dhMubKLul5koglaPpa8wKiQgAQdVQdDFn676fr+-6dsK8wgWBzHDDhHamsKFHcYAH7WADUDeCAATjgA5S4AMH1kIAOIPQIAtQPgYAGC2AA41gAZDdAgCTnYAMetJtAgB8M-Qza8K2QkKpSVIUIAY6NMZgpImSwhFarqh6kRWD5WjMVkUtAgAAzfQ9qABUNgAC4++rG4QBdIzFxfmBfQ2B8Zmpp0i2Ll5hg2A4NplKJTlxZlpW4DcLm2CABOdgAnTdAAAUjnQIAPF2AAATACU3mWjW0CACSDgChXYAPzXQIAyM2AAB135-tF+EsMBVrcX1I6jSleGmhMYqmtKsrIgqgAs3YAMx3QIAOqvWNAgASowpgAzndAgAca4AObMdVtSYjvNw0jWWgAvPYALQ3QIAieNYLQgACY9AgAdy4AjINloAPN2ADLjbGmqiyLxdAgCvTYNgA-tepS0AailnQIAKvPZPaoaAsGIaABqrgaAN1dJOAC5d5L+UFVi1VVkPQLBbn7keFBVbqUPtRlFG+bT0CAA01-WAD6dtM2dAgCAE4ALaMshw-hQmZrauY5I52rTbpYCOgAhfUmvpaVYgB6o9AgAMPYAN8u0NAgAnQ4AFMuABGrxUddx1mA4AlquABpzgAHNdAgABNaJB3QIAJS3QAK0CADJ92TsOAyj+9AgCti-1HVUdlYcW3VgC+o-uZLtZNAnJwqgAZ49AgAvo14AbExj7HR8oxcl4APZ1Lutq7QCngA+y4AKH1eIAj0PQIAImO7VY+VBdgEUqL9VuhtAz4qIAPOP2lS2rNuA-gwGXgaAFKj0NrSusrcXb9r0MMJNe1YTNKqqnO6hbyvL6v0CABzd4HQIAOD2ADU1Te72uKdG4plCAA2dodSDi2EgFe0ElWAZQymmPOd4gA)
 
 그림을 고치면 이 링크도 새로 만들어 함께 바꾼다. 링크 안에 그림의 내용이 들어 있다.
 
@@ -89,7 +89,9 @@ sequenceDiagram
 
 배포한 뒤 페이지가 열리지 않으면 실패로 기록하고 다음 타이머에 다시 배포한다.
 
-GitHub의 예약 실행은 정한 시각보다 늦어지거나 빠질 수 있다. 공개 저장소에서 60일 동안 활동이 없으면 GitHub가 예약 실행을 끈다.
+Actions 화면에서 직접 돌리면 9시 10분과 9시 30분의 일을 모두 한다. 분류 대기 곡도 다시 묻고, 삭제되거나 막힌 영상도 찾는다.
+
+GitHub의 예약 실행은 정한 시각보다 늦어지거나 빠질 수 있다. 예약을 켠 뒤 첫 아침인 2027년 1월 2일에는 10시 49분까지 세 번 모두 시작되지 않았다. 까닭은 아직 모른다. 공개 저장소에서 60일 동안 활동이 없으면 GitHub가 예약 실행을 끈다.
 
 ## 왜 듀엣과 GitHub Actions가 일을 나눠 맡나
 
