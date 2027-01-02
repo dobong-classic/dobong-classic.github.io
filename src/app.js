@@ -208,15 +208,32 @@ function backToListening() {
   return el('a', { href: toHash(isEmpty(queueFilter) ? { all: true } : queueFilter), textContent: name, title: '듣던 분류로 돌아가기' });
 }
 
+/** 걸린 곡의 작곡가 분류로 가는 링크. 갈 분류가 없거나 이미 그 화면이면 글자만 보인다. */
+function composerLinks(song) {
+  if (song.composer === null) return [composerNames(song)];
+  const ids = song.composer.length ? song.composer : ['none'];
+  return ids.flatMap((id, i) => {
+    const name = valueName('composer', id);
+    const there = toHash({ composer: id });
+    const link = toHash(filter) === there ? name : el('a', { href: there, textContent: name, title: '이 작곡가의 곡 보기' });
+    return i ? [', ', link] : [link];
+  });
+}
+
 function showMeta() {
   const song = byId.get(queue.current);
   if (!song) return;
   const composer = composerNames(song);
   const place = `${queue.shuffled ? '셔플' : '순서대로'} ${number(queue.pos + 1)}/${number(queue.order.length)}`;
   const newest = !playback.started && !queue.shuffled && queue.pos === 0 && bundle(queueFilter) === 'all';
-  const parts = newest ? ['최근 추천곡', composer]
-    : [describe(queueFilter, data.composers).split(' · ').includes(composer) ? '' : composer, backToListening(), place];
-  $('now-meta').replaceChildren(...parts.filter(Boolean).flatMap((part, i) => (i ? [' · ', part] : [part])));
+  const names = describe(queueFilter, data.composers).split(' · ');
+  let parts;
+  if (newest) parts = [['최근 추천곡'], composerLinks(song)];
+  else if (!names.includes(composer)) parts = [composerLinks(song), [backToListening()], [place]];
+  // 분류 이름에 작곡가가 들어 있으면 한 번만 적는다. "Wagner · 오페라"를 보며 듣고 있으면 Wagner만 링크가 된다.
+  else if (bundle(filter) === bundle(queueFilter)) parts = [...names.map((name) => (name === composer ? composerLinks(song) : [name])), [place]];
+  else parts = [[backToListening()], [place]];
+  $('now-meta').replaceChildren(...parts.flatMap((part, i) => (i ? [' · ', ...part] : part)));
 }
 
 /** 와인색 단추는 지금 듣는 방식을 뜻한다. 다른 묶음을 듣고 있으면 둘 다 비워 둔다. */
