@@ -1,5 +1,5 @@
 import { addedText, byLetter, cleanQuery, compareComposers, deployedText, describe, ERAS, FACETS, facetCounts, FORMS, fromHash, isEmpty, lastAdded, matches, nameComposers, NO_COMPOSER, search, searchText, toHash, updatedText } from './catalog.js';
-import { VirtualList } from './list.js';
+import { inView, toCenter, VirtualList } from './list.js';
 import { Playback } from './playback.js';
 import { Queue } from './queue.js';
 import { load, save } from './store.js';
@@ -11,6 +11,7 @@ const el = (tag, props = {}, ...children) => {
   node.append(...children);
   return node;
 };
+const phone = matchMedia('(max-width: 799px)');
 const number = (n) => n.toLocaleString('ko-KR');
 
 let data;
@@ -143,6 +144,42 @@ function composerNames(song) {
   return song.composer.map((id) => data.composers[id].name).join(', ') || '전통곡·작자 미상';
 }
 
+// ---------- 목록에서 듣는 곡 따라가기 ----------
+
+let followed = null; // 목록에서 마지막으로 자리를 맞춘 곡
+let startedHere = false; // 지금 보는 목록의 단추로 듣기 시작했는지
+
+const rowOf = (id) => visible.findIndex((s) => s.id === id);
+
+/** 목록이 보이는 자리. 핸드폰에서는 위에 붙어 있는 플레이어에 가려지는 만큼 뺀다. */
+function listArea() {
+  const stage = document.querySelector('.stage');
+  const pinned = getComputedStyle(stage).display === 'contents' ? $('video') : stage;
+  return { top: phone.matches ? pinned.offsetHeight : 0, bottom: innerHeight };
+}
+
+function goToRow(i) {
+  scrollTo({ top: scrollY + toCenter(list.place(i), listArea()), behavior: 'instant' });
+  list.draw();
+}
+
+/** 듣던 곡이 화면에 보이고 있었으면 다음 곡으로 따라간다. 다른 곳을 둘러보고 있었으면 그대로 둔다. */
+function follow() {
+  const before = followed;
+  followed = queue.current;
+  if (!before || before === followed) return;
+  const painting = document.querySelector('.painting').getBoundingClientRect();
+  if (isEmpty(filter) && painting.bottom > 0) return; // 대문의 그림을 보고 있다.
+  const [from, to] = [rowOf(before), rowOf(followed)];
+  if (to < 0 || inView(list.place(to), listArea(), true)) return;
+  if (startedHere || (from >= 0 && inView(list.place(from), listArea()))) goToRow(to);
+}
+
+/** 보고 있는 목록에 걸린 곡이 있을 때만 제목을 누를 수 있다. */
+function showFindable() {
+  $('now-title').disabled = rowOf(queue.current) < 0;
+}
+
 function showNow() {
   const song = byId.get(queue.current);
   for (const id of ['prev', 'play', 'next']) $(id).disabled = !song;
@@ -158,6 +195,8 @@ function showNow() {
   $('resume').hidden = !earlier;
   list.eachRow(markCurrent);
   showListening();
+  showFindable();
+  follow();
 }
 
 /** 듣던 묶음으로 돌아가는 링크. 여기저기 둘러보아도 한 번에 돌아간다. 이미 그 화면이면 글자만 보인다. */
@@ -210,13 +249,16 @@ function showSwitch() {
 const songsIn = (f) => search((f.outside ? outside : songs).filter((s) => matches(s, f)), f.find ?? '', (s) => s.text);
 const playableIds = (f) => songsIn(f).filter((s) => s.embeddable).map((s) => s.id);
 
-function listen(mode, chosen, startId) {
+/** here: 지금 보는 목록의 단추를 눌렀으면 걸린 곡을 그 목록에서 보여 준다. */
+function listen(mode, chosen, { startId, here = false } = {}) {
   const ids = playableIds(chosen);
   if (!ids.length) return;
   queueFilter = { ...chosen };
   if (mode === 'shuffle') queue.startShuffle(ids);
   else queue.startInOrder(ids, startId);
+  startedHere = here;
   playback.start();
+  startedHere = false;
   $('video').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
@@ -394,6 +436,7 @@ function showList() {
     : filter.outside ? `${number(visible.length)}곡. 영상 올린 곳에서 다른 사이트 재생을 막아 둔 곡입니다.`
       : `${number(visible.length)}곡. 누르면 그 곡부터 이어 듣습니다.`;
   list.set(visible);
+  showFindable();
   showSwitch();
 }
 
@@ -417,7 +460,7 @@ function renderRow(song) {
   const row = el('div', { className: 'row' });
   row.setAttribute('role', 'listitem');
   if (song.embeddable) {
-    row.append(el('button', { type: 'button', onclick: () => listen('order', filter, song.id) }, ...text));
+    row.append(el('button', { type: 'button', onclick: () => listen('order', filter, { startId: song.id }) }, ...text));
   } else {
     row.append(el('div', {}, ...text), el('a', {
       href: `https://www.youtube.com/watch?v=${song.id}`, target: '_blank', rel: 'noopener', textContent: '유튜브에서 듣기',
@@ -511,28 +554,28 @@ async function main() {
 
   $('agree').onclick = agree;
   $('play').onclick = () => playback.toggle();
+  $('now-title').onclick = () => goToRow(rowOf(queue.current));
   $('next').onclick = () => playback.next();
   $('prev').onclick = () => playback.prev();
   $('shuffle-all').onclick = () => {
     listen('shuffle', {});
     if (!isEmpty(filter)) location.hash = toHash({ all: true }); // 듣는 묶음과 보는 화면을 맞춘다.
   };
-  $('all-shuffle').onclick = () => listen('shuffle', {});
-  $('all-order').onclick = () => listen('order', {});
+  $('all-shuffle').onclick = () => listen('shuffle', {}, { here: true });
+  $('all-order').onclick = () => listen('order', {}, { here: true });
   // 핸드폰에서는 위에 붙어 있는 영상에서 떼어 내, 목록과 함께 올라가게 한다.
-  const phone = matchMedia('(max-width: 799px)');
   const placeSwitch = () => (phone.matches ? document.querySelector('.browse') : $('notice')).before($('switch'));
   phone.addEventListener('change', placeSwitch);
   placeSwitch();
-  $('switch-shuffle').onclick = () => listen('shuffle', filter);
-  $('switch-order').onclick = () => listen('order', filter);
+  $('switch-shuffle').onclick = () => listen('shuffle', filter, { here: true });
+  $('switch-order').onclick = () => listen('order', filter, { here: true });
   $('switch-stay').onclick = () => {
     stayed = stayKey(filter);
     showSwitch();
   };
   $('all-share').onclick = share;
-  $('category-shuffle').onclick = () => listen('shuffle', filter);
-  $('category-order').onclick = () => listen('order', filter);
+  $('category-shuffle').onclick = () => listen('shuffle', filter, { here: true });
+  $('category-order').onclick = () => listen('order', filter, { here: true });
   $('share').onclick = share;
   $('show-review').onclick = () => { location.hash = toHash({ review: true }); };
   let timer;

@@ -2,6 +2,14 @@
 
 const MARGIN = 6; // 화면 위아래로 더 그려 두는 줄 수
 
+/** 줄이 보이는 자리(area) 안에 조금이라도, 또는 whole이면 온전히 들어 있는지 */
+export const inView = (row, area, whole = false) => (whole
+  ? row.top >= area.top && row.bottom <= area.bottom
+  : row.bottom > area.top && row.top < area.bottom);
+
+/** 줄을 보이는 자리의 가운데에 놓으려면 얼마나 내려가야 하는지. 자리가 줄보다 좁으면 줄의 위를 맞춘다. */
+export const toCenter = (row, area) => row.top - area.top - Math.max(0, (area.bottom - area.top - (row.bottom - row.top)) / 2);
+
 export class VirtualList {
   constructor(element, renderRow) {
     this.element = element;
@@ -35,9 +43,19 @@ export class VirtualList {
     this.rows.clear();
   }
 
+  rowHeight() {
+    return parseFloat(getComputedStyle(this.element).getPropertyValue('--row')) * parseFloat(getComputedStyle(document.documentElement).fontSize);
+  }
+
+  /** 그려져 있지 않은 줄도 화면의 어디쯤인지 안다. */
+  place(i) {
+    const height = this.rowHeight();
+    const top = this.element.getBoundingClientRect().top + i * height;
+    return { top, bottom: top + height };
+  }
+
   draw() {
-    const probe = parseFloat(getComputedStyle(this.element).getPropertyValue('--row'));
-    const height = probe * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const height = this.rowHeight();
     this.element.style.height = `${this.items.length * height}px`;
     const top = -this.element.getBoundingClientRect().top;
     const first = Math.max(0, Math.floor(top / height) - MARGIN);

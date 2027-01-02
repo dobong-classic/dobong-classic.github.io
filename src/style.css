@@ -63,7 +63,9 @@ button:disabled { color: var(--shade); cursor: default; }
 .consent .primary { background: var(--cloth); border-color: var(--cloth); color: var(--dress); }
 .terms { padding: 10px 20px 0; color: var(--shade); font-size: .9rem; }
 .now { padding: 14px 20px 6px; border-bottom: 1px solid var(--thread); }
-.now-title { font: 400 1.1rem/1.5 var(--serif); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+.now-title { display: block; max-width: 100%; min-height: 0; padding: 0; border: 0; font: 400 1.1rem/1.5 var(--serif); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.now-title:disabled { color: inherit; }
+.now-title:not(:disabled):hover { font-weight: inherit; }
 .now-meta { color: var(--shade); font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.6em; }
 .now-added { color: var(--shade); font-size: .72rem; line-height: 1.6; min-height: 1.6em; }
 .controls { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 10px 0 8px; }
